@@ -33,21 +33,28 @@ one next action**. See [operations and recovery](OPERATIONS.md).
 
 ## Private project checklist
 
-The local `scripts/project.py` helper maintains `.oci-kit/state.json` and returns
-JSON with `schema: oci-kit-project/1`, applicable checkpoint statuses and exactly
-one `next_action`. These legacy commands remain local guidance.
-Initialize it through the [new/existing project paths](INSTALL.md). Keep the saved
-task, agent, stack and blueprint consistent; resume does not rewrite those choices.
+Initialize progress through the [new/existing project paths](INSTALL.md). Named
+environments keep separate private records for each target. An older project
+can also have an original record at `.oci-kit/state.json`. Each report includes
+checkpoint statuses and one `next_action`.
 
-From the application folder:
+From the application folder, list the environments. If the list contains names,
+choose the existing target you intend to continue.
 
 ```sh
-python3 .oci-founder-kit/scripts/project.py status --project .
-python3 .oci-founder-kit/scripts/project.py resume --project .
+python3 .oci-founder-kit/scripts/kit.py environment list --project .
+# Replace ENVIRONMENT with a name from the list.
+python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT
 ```
 
-`status` reads current observations without updating the record. `resume` refreshes
-local observation fingerprints and returns the next action. Neither runs app
+If the list succeeds and is empty, continue the original record:
+
+```sh
+python3 .oci-founder-kit/scripts/kit.py next --project .
+```
+
+`status` accepts the same environment selection and reads current observations.
+`next` refreshes local observation fingerprints and returns the next action. Neither runs app
 commands, opens known credential stores, contacts OCI or authorizes a change. A command
 in `next_action` has not been executed. Missing state calls for inspection and
 `start --mode existing`, not replacement of working app code.
@@ -59,6 +66,10 @@ previously tracked files and do not prevent force-add; review what you publish.
 Keep `docs/PROGRESS.md` deliberately redacted and separate from raw evidence.
 
 ### Record an actual result
+
+For a named environment, save evidence under `.oci-kit/environments/ENVIRONMENT/evidence/`
+and pass that same name with `--environment` to `project.py record`.
+The following example applies to a project using only its original progress record.
 
 Run the meaningful check yourself or through your coding agent within its current
 authorization. Save the real command, result, source revision and remaining limits

@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -49,6 +50,69 @@ class BlueprintCreate(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
         return fake_root
+
+    def test_published_and_generated_continuation_commands_select_the_intended_record(self):
+        app = self.parent / "returning founder"
+        started = subprocess.run([sys.executable, str(ROOT / "scripts/project.py"), "start", "--project", str(app),
+                                  "--mode", "new", "--blueprint", "fullstack-container"], capture_output=True)
+        self.assertEqual(started.returncode, 0, started.stderr)
+        kit = ".oci-founder-kit/scripts/kit.py"
+        guides = {".oci-founder-kit/README.md": "### Come back without starting over",
+                  ".oci-founder-kit/docs/PROGRESS.md": "## Private project checklist",
+                  "README.md": "## Resume this project"}
+        commands = []
+        for guide, heading in guides.items():
+            with self.subTest(guide=guide):
+                section = (app / guide).read_text().split(heading + "\n", 1)[1]
+                section = re.split(r"^#{2,3} ", section, maxsplit=1, flags=re.M)[0]
+                blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
+                lines = [line.split() for block in blocks for line in block.splitlines()
+                         if line.startswith("python3 ")]
+                list_env = ["python3", kit, "environment", "list", "--project", "."]
+                legacy = ["python3", kit, "next", "--project", "."]
+                named = [*legacy, "--environment", "ENVIRONMENT"]
+                self.assertEqual(lines, [list_env, named, legacy])
+                commands.append(lines)
+
+        def run(argv, expected=0):
+            result = subprocess.run([sys.executable, *argv[1:], "--json"], cwd=app, capture_output=True, text=True)
+            self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+            return json.loads(result.stdout)
+
+        for list_env, _, legacy in commands:
+            self.assertEqual(run(list_env)["environments"], [])
+            self.assertEqual(run(legacy)["schema"], "oci-kit-project/1")
+
+        state = app / ".oci-kit"
+        for name in ("rehearsal", "production"):
+            run(["python3", kit, "environment", "create", "--environment", name, "--role", name,
+                 "--infrastructure", "deploy/" + name])
+        evidence = state / "environments/rehearsal/evidence/local.txt"
+        evidence.write_text("Synthetic completed local check")
+        evidence.chmod(0o600)
+        recorded = subprocess.run([sys.executable, ".oci-founder-kit/scripts/project.py", "record", "--project", ".",
+                                   "--environment", "rehearsal", "--step", "local-workflow", "--outcome", "passed",
+                                   "--evidence", evidence.relative_to(app)], cwd=app, capture_output=True)
+        self.assertEqual(recorded.returncode, 0, recorded.stderr)
+        for list_env, named, legacy in commands:
+            self.assertEqual({env["name"] for env in run(list_env)["environments"]}, {"production", "rehearsal"})
+            self.assertEqual(run(legacy, 3)["error"]["code"], "ENVIRONMENT_REQUIRED")
+            old_state = (state / "state.json").read_bytes()
+            for target, other, step in (("rehearsal", "production", "access"), ("production", "rehearsal", "local-workflow")):
+                other_state = state / "environments" / other / "state.json"
+                untouched = other_state.read_bytes()
+                report = run([*named[:-1], target])
+                self.assertEqual((report["environment"], report["next_action"]["id"]), (target, step))
+                self.assertEqual(other_state.read_bytes(), untouched)
+            self.assertEqual((state / "state.json").read_bytes(), old_state)
+
+        interrupted = state / "environments/.pending-interrupted"
+        interrupted.mkdir(mode=0o700)
+        before = snapshot(state)
+        for list_env, named, legacy in commands:
+            for argv in (list_env, [*named[:-1], "rehearsal"], legacy):
+                self.assertEqual(run(argv, 3)["status"], "blocked")
+        self.assertEqual(snapshot(state), before)
 
     def test_new_project_has_independent_editable_sources_and_installed_skills(self):
         project = self.parent / "my app"
