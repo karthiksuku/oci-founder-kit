@@ -162,7 +162,7 @@ export function resumePrompt(raw: Selection): string {
   return [
     `Use ${entry} to continue this project’s ${input.task === 'setup' ? 'OCI setup' : input.task === 'migrate' ? 'migration to OCI' : 'local app build and OCI preparation'}.`,
     'Inspect the existing code, project instructions, kit installation status and docs/PROGRESS.md first. Use the installed skills; do not reinstall, regenerate the app or overwrite existing work.',
-    'Inspect scripts/kit.py environment list first. Select the intended named environment explicitly for status and next; never fall back to legacy progress or choose production automatically. A missing saved record requires inspection of existing work, not a fresh app creation. Keep local records private.',
+    'From the app root run python3 .oci-founder-kit/scripts/kit.py environment list --project . first. If any environments are listed, select the intended name explicitly for status and next. Never choose production automatically. Only if the list is empty and a legacy progress record exists, run python3 .oci-founder-kit/scripts/kit.py next --project . without --environment. If the record is missing, inspect and recover the existing work. Keep local records private.',
     ...(input.task !== 'setup' ? [input.stack === 'taskboard' ? 'Continue editing this project’s Taskboard app/ and terraform/ files. Keep its Node.js/PostgreSQL stack; do not edit the hidden kit’s reference copy.' : stackInstructions[input.stack]] : []),
     ...(input.stage !== 'auto' ? [`My requested focus is ${stages[input.stage].label.toLowerCase()}. This selection is not evidence of completion or approval.`, `Evidence to check: ${stages[input.stage].evidence}`, 'Verify prerequisites and earlier unfinished checkpoints before continuing this stage.'] : []),
     'Treat recorded results as evidence to review, not proof of current readiness. If the progress record is missing, reconstruct a short record from the code and actual checks without inventing completed work.',
@@ -174,7 +174,14 @@ export function resumePrompt(raw: Selection): string {
 }
 
 export function installCommand(agent: Agent, stack: Stack = 'existing', project: Project = 'existing'): string {
-  if (project === 'continue') return ['python3 .oci-founder-kit/scripts/kit.py environment list --project .', '# Replace ENVIRONMENT with the existing target you intend to continue.', 'python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT'].join('\n');
+  if (project === 'continue') return [
+    'python3 .oci-founder-kit/scripts/kit.py environment list --project .',
+    '# Run one command below after checking the list.',
+    '# Named environments: replace ENVIRONMENT with the intended name.',
+    '# python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT',
+    '# Empty list and existing legacy progress only:',
+    '# python3 .oci-founder-kit/scripts/kit.py next --project .',
+  ].join('\n');
   return [...cloneCommands, stack === 'taskboard' ? 'python3 oci-founder-kit/scripts/blueprint.py create fullstack-container \\' : 'python3 oci-founder-kit/scripts/install.py \\', `  --project /absolute/path/to/my-app --agent ${agent}`, 'cd /absolute/path/to/my-app'].join('\n');
 }
 

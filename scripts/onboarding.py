@@ -10,6 +10,7 @@ import configparser
 import importlib.util
 import os
 from pathlib import Path
+import shlex
 import shutil
 import sys
 
@@ -291,11 +292,11 @@ def render(value):
         if value["missing"]:
             print("Missing choices: " + ", ".join(value["missing"]))
     else:
-        print("Local: " + ", ".join(value["changes"]) + ". App tests were not run.")
-    print("OCI: the founder completes browser sign-in. An authorized administrator confirms the initial compartment and group membership. Cloud access is unverified.")
+        changes = ", ".join(value["changes"]) or "selected access choices already saved"
+        print("Local: " + changes + ". App tests were not run.")
+    print("OCI: for a new account, the owner completes activation, sign-in and MFA. An authorized administrator confirms the initial compartment and group membership. Cloud access is unverified.")
     action = value["next_action"]
     owner = action.get("owner", "founder" if value.get("dry_run") else "agent")
     print(f"Next ({owner}): " + action["instruction"])
-    import shlex
-    print(shlex.join(value["next_action"]["command"]))
-    print("Guide: " + value.get("guide", GUIDE))
+    print(shlex.join(action["command"]))
+    print("Guide: " + action.get("guide", value.get("guide", GUIDE)))

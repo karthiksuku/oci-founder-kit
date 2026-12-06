@@ -75,6 +75,18 @@ class Onboarding(unittest.TestCase):
             self.assertEqual(value["error"]["code"], "INPUTS_REQUIRED")
             self.assertEqual(before, self.snapshot())
 
+    def test_render_unchanged_access_and_action_specific_guide(self):
+        value = {"status": "unchanged", "environment": "rehearsal", "changes": [],
+                 "next_action": {"owner": "founder", "instruction": "Verify the selected profile.",
+                                 "command": ["oci-kit", "onboard", "inspect"],
+                                 "guide": "skills/oci-ready/references/credentials.md"}}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            onboard.render(value)
+        self.assertIn("already saved", output.getvalue())
+        self.assertNotIn("founder completes browser sign-in", output.getvalue())
+        self.assertIn("Guide: " + value["next_action"]["guide"], output.getvalue())
+
     def test_dry_run_and_prepare_preserve_application_and_bind_correct_root(self):
         before = self.snapshot()
         result = self.prepare("--dry-run", "--stack", "fastapi")

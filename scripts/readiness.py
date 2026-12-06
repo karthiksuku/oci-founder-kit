@@ -203,7 +203,7 @@ def diagnose(config: dict, *, config_file: Path = Path("~/.oci/config"), live=Fa
     return value
 
 
-def summary_lines(report, config_file=Path("~/.oci/config")):
+def summary_lines(report, config_file=Path("~/.oci/config"), project=Path(".")):
     """Render the same observations stored in the private JSON readiness report."""
     packet = report["permission_review"]
     reads = packet["reads_to_verify"]
@@ -247,6 +247,11 @@ def summary_lines(report, config_file=Path("~/.oci/config")):
         command = offline
     else:
         lines.append("Next (operator): review any missing selections and use a bounded read to check OCI readiness.")
+    app = project.expanduser().absolute()
+    command[1] = str(ROOT / "scripts/kit.py")
+    command[command.index("--project") + 1] = str(app)
     lines.append("Recheck: " + shlex.join(command))
+    if report.get("evidence"):
+        lines.append("Private evidence: " + str(app / report["evidence"]))
     lines.append("Check details and remaining unknowns with doctor --json.")
     return lines

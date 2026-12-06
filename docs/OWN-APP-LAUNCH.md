@@ -22,7 +22,7 @@ python3 /path/to/oci-founder-kit/scripts/kit.py onboard prepare --project . \
 .oci-founder-kit/scripts/oci-kit cost preview --environment rehearsal
 ~~~
 
-Run these commands from the app root. If your project already has named environments, use `environment list` and select the intended rehearsal by name. The doctor shows your local workflow record, the selected environment, outstanding OCI work and who takes the next step. Use `--json` for all individual checks. An incomplete doctor or cost preview can exit with code 3 while local app work continues.
+Run these commands from the app root. If your project already has named environments, use `environment list` and select the intended rehearsal by name. The doctor shows your local workflow record, the selected environment, outstanding OCI work and who takes the next step. Use `--json` for all individual checks. A blocked doctor or incomplete cost preview exits with code 3. The doctor can exit with code 0 and still report incomplete readiness. Look at the reported checks before using them as evidence.
 
 **Record one actual app action.** Use the app's documented start and test commands. For example, create a fictional request and reload the page to see if it persists. In the selected environment's private `evidence` directory, save the command, expected result and observed result in a regular mode-0600 file. Once you have observed the action, record it as follows, substituting the actual outcome and environment.
 

@@ -17,6 +17,18 @@ test('an existing Next.js app gets the same named rehearsal in the agent prompt 
 });
 
 for (const agent of ['codex', 'claude'] as Agent[]) {
+  test(`${agent} continuation distinguishes named environments from legacy-only progress`, () => {
+    const choice = { task: 'build', agent, project: 'continue', stack: 'nextjs' } as const;
+    const prompt = createPrompt({ ...choice, brief: '' });
+    const commands = projectCommand(choice).split('\n');
+    assert.match(prompt, /If any environments are listed, select the intended name explicitly/);
+    assert.match(prompt, /Only if the list is empty and a legacy progress record exists/);
+    assert.deepEqual(commands.filter(line => !line.startsWith('#')), [
+      'python3 .oci-founder-kit/scripts/kit.py environment list --project .',
+    ]);
+    assert.ok(commands.includes('# python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT'));
+    assert.ok(commands.includes('# python3 .oci-founder-kit/scripts/kit.py next --project .'));
+  });
   for (const task of ['build', 'migrate', 'setup'] as Task[]) {
     test(`${agent}/${task} keeps approval and credential boundaries`, () => {
       const prompt = createPrompt({ task, agent, stack: 'existing', brief: 'A project tracker for small teams.' });

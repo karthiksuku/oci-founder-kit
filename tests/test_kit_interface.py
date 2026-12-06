@@ -4,6 +4,8 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shlex
+import subprocess
 import tempfile
 import time
 from types import SimpleNamespace
@@ -59,6 +61,35 @@ class Interface(unittest.TestCase):
         code, value = self.command("doctor", "--environment", "missing")
         self.assertEqual(code, 3)
         self.assertEqual(value["error"]["code"], "ENVIRONMENT_UNKNOWN")
+
+    def test_doctor_recheck_and_evidence_work_outside_the_app(self):
+        env.create(self.app, name="source", role="source")
+        config = self.app.parent / "missing private config"
+        for name in ("rehearsal", "source"):
+            with self.subTest(environment=name):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = kit.main(["doctor", "--project", str(self.app), "--environment", name,
+                                     "--config-file", str(config)])
+                self.assertEqual(code, 3)
+                lines = output.getvalue().splitlines()
+                evidence = Path(next(line.removeprefix("Private evidence: ") for line in lines
+                                     if line.startswith("Private evidence: ")))
+                self.assertEqual(json.loads(evidence.read_text())["environment"], name)
+                argv = shlex.split(next(line.removeprefix("Recheck: ") for line in lines
+                                        if line.startswith("Recheck: ")))
+                self.assertNotIn("--live", argv)
+                self.assertEqual(Path(argv[argv.index("--project") + 1]), self.app)
+                result = subprocess.run([*argv, "--json"], cwd=self.app.parent, capture_output=True,
+                                        text=True, timeout=30)
+                rechecked = json.loads(result.stdout)
+                if name == "rehearsal":
+                    self.assertEqual(result.returncode, 3)
+                    self.assertEqual(rechecked["environment"], name)
+                    self.assertEqual(argv[argv.index("--config-file") + 1], str(config))
+                else:
+                    self.assertEqual(result.returncode, 0)
+                    self.assertIn("source", [item["name"] for item in rechecked["environments"]])
 
     def test_architecture_and_journey_require_selection_and_preserve_incomplete_gates(self):
         for command in ("architecture", "journey"):

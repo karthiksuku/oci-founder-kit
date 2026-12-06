@@ -706,7 +706,7 @@
     },
     "docs/OWN-APP-LAUNCH.md": {
       "executable": false,
-      "sha256": "7d29c384381a7562a6429bda7de4acbe99ee70145e89a1fbbe0336c38aa65128"
+      "sha256": "7b37fdc8a1d473e9a428a413be97e941546862729c944807fe33960cf214aa4a"
     },
     "docs/PLAYBOOK.md": {
       "executable": false,
@@ -1126,7 +1126,7 @@
     },
     "scripts/kit.py": {
       "executable": false,
-      "sha256": "856c65e4568eb00b694148e88ee0b180bc7c0ba4c2fb81df529e3df7164b3abb"
+      "sha256": "306ccc3bc8705a9e226f10a793055ce42ec906dfd2f767c66a31125bf218e8d8"
     },
     "scripts/kit_common.py": {
       "executable": false,
@@ -1146,7 +1146,7 @@
     },
     "scripts/onboarding.py": {
       "executable": false,
-      "sha256": "b4b479612a7be3358bf7840d78d00d8f170f02155cca06dcca1e9c25f7a8a159"
+      "sha256": "3b80fc2b203c5b2b417f395577786f3587a8e11244bce74261fa1771a8b68aac"
     },
     "scripts/operations.py": {
       "executable": false,
@@ -1162,7 +1162,7 @@
     },
     "scripts/readiness.py": {
       "executable": false,
-      "sha256": "738da0d32630b9b05cec044e512b5836c1de41804d422433a354819c9ce60b55"
+      "sha256": "133b3f0b63a863ea0b8e1e23270aed8f6810a855a74f440dc1f6242afd6b4925"
     },
     "scripts/refresh_provider_types.py": {
       "executable": false,
@@ -1746,7 +1746,7 @@
     },
     "tests/test_kit_interface.py": {
       "executable": false,
-      "sha256": "abce43ba205ceb66c2a2b7329666c63afc6755bfe48e8ef410553edaba2fb498"
+      "sha256": "35064d67ee11f90003094befd532df63e36a2ec271cd2508a0d07ca70b074ba1"
     },
     "tests/test_launch_cost.py": {
       "executable": false,
@@ -1774,7 +1774,7 @@
     },
     "tests/test_onboarding.py": {
       "executable": false,
-      "sha256": "13d1be89c27393ed422514d785cf97d3087450ae6aaf4da3afcbef271c44bdc7"
+      "sha256": "6f6493f31f9904f58e9f18af014ee8561a7a038a3629f84509e41e769ef93c0f"
     },
     "tests/test_operations.py": {
       "executable": false,
