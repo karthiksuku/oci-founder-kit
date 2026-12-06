@@ -19,6 +19,8 @@ Use the [interactive start guide](https://karthiksuku.github.io/oci-founder-kit/
 to choose your task and agent and copy a prompt shaped around your project.
 It runs in your browser and asks for no credentials.
 
+**Already have a Next.js app?** Use Claude Code or Codex to test a customer action locally and estimate its OCI hosting cost. The included example lets you practice rolling back a running container. [Try the founder rehearsal preview](https://karthiksuku.github.io/oci-founder-kit/previews/founder-rehearsal-2b6f906a/)
+
 **Just received your OCI welcome email?** Start with the
 [new-account fast track](docs/NEW-OCI-ACCOUNT.md). The first-run inspector works
 before you have credentials or an environment, then helps prepare a local target
