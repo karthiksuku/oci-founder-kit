@@ -88,10 +88,20 @@ Next.js/FastAPI stack when that fits better. [Creation and installation →](doc
 
 ### Come back without starting over
 
-Choose **Continue a project** on the website, or run this in your app folder:
+Choose **Continue a project** on the website, or list the saved environments
+from your app folder. If the list contains names, replace `ENVIRONMENT` with
+the existing target you intend to continue.
 
 ```sh
-python3 .oci-founder-kit/scripts/project.py resume --project .
+python3 .oci-founder-kit/scripts/kit.py environment list --project .
+# Replace ENVIRONMENT with a name from the list.
+python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT
+```
+
+If the list succeeds and is empty, an older project can continue its original progress record:
+
+```sh
+python3 .oci-founder-kit/scripts/kit.py next --project .
 ```
 
 The helper checks private progress, source changes and recorded evidence, then

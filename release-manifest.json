@@ -38,7 +38,7 @@
     },
     "README.md": {
       "executable": false,
-      "sha256": "208e41f1d14070f48ed3cfeee5b132567dceb4aaf0be4d5e86ae0e72e173da9d"
+      "sha256": "bead8a84ec6f8fcc395beb992785cd60901d4a82edcb1ced1b099fd8b50a5954"
     },
     "SECURITY.md": {
       "executable": false,
@@ -650,7 +650,7 @@
     },
     "docs/PROGRESS.md": {
       "executable": false,
-      "sha256": "adbe878d3739dcf32c068d3a4b41d5bfcc60289f8dac8ab62247b5af2b405ca4"
+      "sha256": "db8bc1a30a0102ce10fa990cde7f2fe3108bf32ffb6cc50bb3506345b464e50b"
     },
     "docs/PROJECT-BRIEF.md": {
       "executable": false,
@@ -1066,7 +1066,7 @@
     },
     "scripts/scaffold.py": {
       "executable": false,
-      "sha256": "5050824cd2bf0feae9f533356ec7fbba4300e82494e0ce408cebc5eb9e9b1a4b"
+      "sha256": "fda670ac1638d08ffc8908f94ef0c280e1adcd4b052bd959b799ffd410fdac8b"
     },
     "scripts/support.py": {
       "executable": false,
@@ -1522,7 +1522,7 @@
     },
     "tests/test_blueprint_create.py": {
       "executable": false,
-      "sha256": "fc8a87ca16ff74063d5d6e926f54ff8452cb3ac72ae4c30caf36da7811e3f440"
+      "sha256": "57dc1a349b8dce8f79e86b5d7d10aa5b9d7185613cd13e5851467f44e435a240"
     },
     "tests/test_blueprint_fullstack.py": {
       "executable": false,
