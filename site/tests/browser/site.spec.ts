@@ -358,7 +358,7 @@ test('the Console guide opens each reviewed screen at full size on mobile', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('OCI Console walkthrough');
 
   const sections = page.locator('#screens > section');
-  await expect(sections).toHaveCount(8);
+  await expect(sections).toHaveCount(10);
   for (const section of await sections.all()) {
     const heading = await section.getByRole('heading').innerText();
     await page.getByRole('navigation', { name: 'Console screenshots' }).getByRole('link', { name: heading }).click();
@@ -397,6 +397,9 @@ test('the welcome guide routes readers from their email and opens its original s
     await expect(page.locator(fragment)).toHaveText(heading);
   }
   const images = article.getByRole('img');
+  for (const anchor of ['domain-users', 'domain-groups', 'group-membership']) {
+    await expect(article.locator(`a[href$="/console/#${anchor}"]`)).toHaveCount(1);
+  }
   await expect(images).toHaveCount(10);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();

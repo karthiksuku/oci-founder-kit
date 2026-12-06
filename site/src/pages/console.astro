@@ -3,6 +3,8 @@ import '@fontsource-variable/manrope';
 import '../styles/global.css';
 import { repository } from '../lib/prompt';
 import signIn from '../../../docs/assets/console/sign-in.png';
+import domainUsers from '../../../docs/assets/console/domain-users.png';
+import domainGroups from '../../../docs/assets/console/domain-groups.png';
 import groups from '../../../docs/assets/console/group-membership.png';
 import compartments from '../../../docs/assets/console/compartments.png';
 import policies from '../../../docs/assets/console/policy-scope.png';
@@ -23,7 +25,21 @@ const screens = [
     link: 'docs/NEW-OCI-ACCOUNT.md#authenticate-without-sharing-credentials', action: 'Continue with browser authentication',
   },
   {
-    id: 'group-membership', title: 'Find the developer group', image: groups,
+    id: 'domain-users', title: 'Find or invite a developer', image: domainUsers,
+    path: 'Identity & Security → Domains → Your domain → User management → Users',
+    alt: 'User management tab showing the Users search field and the Create button highlighted.',
+    instruction: 'A domain administrator or delegated User administrator searches for the developer first. If the domain manages the account and the person is missing, review the username and contact email before selecting Create. For an externally managed account, ask your identity provider administrator. Some Console layouts list Users in the domain sidebar.',
+    link: 'docs/NEW-OCI-ACCOUNT.md#administrator-handoff-for-an-empty-tenancy', action: 'Review the user setup steps',
+  },
+  {
+    id: 'domain-groups', title: 'Find or create the developer group', image: domainGroups,
+    path: 'Identity & Security → Domains → Your domain → User management → Groups',
+    alt: 'Groups search field and Create group button under the User management tab.',
+    instruction: 'Search for the approved project group. If the domain manages groups and yours is missing, select Create group and review its name and description before saving. Some layouts list Groups in the domain sidebar. OCI policies determine which resources its members can use.',
+    link: 'docs/NEW-OCI-ACCOUNT.md#administrator-handoff-for-an-empty-tenancy', action: 'Review the group setup steps',
+  },
+  {
+    id: 'group-membership', title: 'Assign a developer to the group', image: groups,
     path: 'Identity & Security → Domains → Your domain → Users',
     alt: 'Assign user to group with the example developer group selected and Administrators unchecked.',
     instruction: 'Your administrator opens the intended user, then Groups → Assign user to groups. Confirm the exact group before approving a membership change. The example selects a developer group and leaves Administrators unchecked.',
