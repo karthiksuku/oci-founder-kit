@@ -1,4 +1,5 @@
 """Synthetic protected-verifier and production refusal tests. No cloud clients."""
+import contextlib
 import hashlib
 import json
 import os
@@ -14,6 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import sre_gate as gate
 import sre_scan as scanner
+
+@contextlib.contextmanager
+def simulate_verified_iac_for_signing_tests():
+    """Isolate signing/transaction success tests from today's unavailable OCI rule coverage."""
+    indicator = gate.indicator
+    def evaluate(row, name, binding, now, project):
+        if name == "security_scan":
+            project = mock.Mock(wraps=project)
+            scoped = mock.Mock(wraps=scanner)
+            scoped.gate_status = scanner.source_image_status
+            project.helper.return_value = scoped
+        return indicator(row, name, binding, now, project)
+    with mock.patch.object(gate, "indicator", side_effect=evaluate):
+        yield
+
 
 class SignedCandidate(unittest.TestCase):
     def setUp(self):
@@ -92,11 +108,12 @@ class SignedCandidate(unittest.TestCase):
             if name == "restore":
                 metrics.update(recovery_seconds=42, data_age_seconds=12)
             if name == "security_scan":
-                metrics = {"schema":"oci-sre-scan/2", "image_digest":self.image,
+                metrics = {"schema":scanner.SCAN_SCHEMA, "image_digest":self.image,
+                           "oci_terraform":{"provider":"oracle/oci", "status":"unverified", "reported_checks":51},
                            "source_revision":self.binding["source_revision"], "scanner_version":scanner.VERSION,
                            "scanner_sha256":scanner.BINARY, "observed_at":self.now, "database_updated_at":self.now,
                            "database_schema":2, "os_eol":False, "sbom_digest":"sha256:"+"7"*64, "counts":{
-                               n:int(n in ("terraform_checks","dockerfile_checks","os_packages","runtime_packages","production_lock_packages"))
+                               n:int(n in ("dockerfile_checks","os_packages","runtime_packages","production_lock_packages"))
                                for n in scanner.COUNTS}}
             if name == "oci_registry_scan":
                 metrics = {"schema":"oci-sre-registry-scan/1", "image_digest":self.image, "digest_verified":True,
@@ -115,12 +132,29 @@ class SignedCandidate(unittest.TestCase):
                        input=file.read_bytes(),stdout=(capture:=tempfile.TemporaryFile()),check=True)
         capture.seek(0); self.save(sig,capture.read()); capture.close()
 
-    def test_signed_controls_pass_but_are_not_approval(self):
+    def test_signed_controls_cannot_override_unverified_iac(self):
         self.deliver(self.observations())
         result=self.check()
-        self.assertEqual(result["status"],"passed", result)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual({c["id"] for c in result["checks"] if c["status"] != "passed"}, {"security_scan"})
         self.assertFalse(result["approval_granted"])
-        self.assertEqual(self.check(rehearsal=None)["attestation_sha256"],result["attestation_sha256"])
+        self.assertNotIn("attestation_sha256", self.check(rehearsal=None))
+
+    def test_historical_or_claimed_iac_coverage_cannot_authorize_promotion(self):
+        for schema in ("oci-sre-scan/2", "oci-sre-scan/3", scanner.SCAN_SCHEMA):
+            controls = self.observations()
+            report = controls["security_scan"]["observations"]
+            report.update(schema=schema, selected_lock_sha256="a"*64)
+            report["counts"]["terraform_checks"] = 51
+            if schema == scanner.SCAN_SCHEMA:
+                report["oci_terraform"]["status"] = "passed"
+            else:
+                report.pop("oci_terraform")
+            self.deliver(controls)
+            result = self.check()
+            self.assertEqual(result["status"], "blocked")
+            self.assertEqual([c["status"] for c in result["checks"] if c["id"] == "security_scan"], ["unknown"])
+            self.assertNotIn("attestation_sha256", result)
 
     def test_absent_stale_critical_or_failed_controls_do_not_pass(self):
         self.assertEqual(self.check()["status"],"blocked")
@@ -146,6 +180,7 @@ class SignedCandidate(unittest.TestCase):
         self.deliver(self.observations());(self.app/"deploy/stage/main.tf").write_text("# changed")
         self.assertEqual(self.check()["status"],"blocked")
 
+    @simulate_verified_iac_for_signing_tests()
     def test_private_assertions_bind_decision_without_disclosing_them(self):
         self.deliver(self.observations())
         verdict = self.check()
@@ -158,6 +193,7 @@ class SignedCandidate(unittest.TestCase):
         self.assertNotIn("binding",self.check())
         self.assertIn("critical_journey",[c["id"] for c in self.check()["checks"]])
 
+    @simulate_verified_iac_for_signing_tests()
     def test_assembly_verifies_raw_artifacts_and_control_binding(self):
         challenge=self.tmp/"challenge";self.save(challenge,self.check());directory=self.tmp/"proof";directory.mkdir()
         for key,row in self.observations().items():
@@ -231,9 +267,11 @@ class IndependentResults(unittest.TestCase):
 
 
 class NamedProductionJourney(unittest.TestCase):
+    @simulate_verified_iac_for_signing_tests()
     def test_rehearsal_receipt_to_exact_signed_named_apply_with_fake_terraform(self):
         self.exercise_named_apply("migrate")
 
+    @simulate_verified_iac_for_signing_tests()
     def test_new_nextjs_repo_to_exact_signed_production_apply_with_fake_terraform(self):
         self.exercise_named_apply("build")
 
@@ -303,7 +341,7 @@ class NamedProductionJourney(unittest.TestCase):
         self.binding=r["binding"]
         controls=SignedCandidate.observations(self)
         if task == "build":
-            controls["security_scan"]["observations"].update(schema="oci-sre-scan/3",
+            controls["security_scan"]["observations"].update(schema=scanner.SCAN_SCHEMA,
                 selected_lock_sha256=self.binding["selected_lock_sha256"])
         for name in gate.PROFILE_EXTRAS[profile]:
             controls[name]={"observed_at":self.now,"artifact_sha256":"e"*64,"observations":dict.fromkeys(gate.REQUIRED[name],True)}
@@ -323,11 +361,11 @@ class NamedProductionJourney(unittest.TestCase):
             if task == "build":
                 self.assertIn("application_selection_sha256", self.binding)
                 local_scan = controls["security_scan"]["observations"]
-                for schema, lock_hash in (("oci-sre-scan/2", self.binding["selected_lock_sha256"]), ("oci-sre-scan/3", "0"*64)):
+                for schema, lock_hash in (("oci-sre-scan/2", self.binding["selected_lock_sha256"]), (scanner.SCAN_SCHEMA, "0"*64)):
                     local_scan.update(schema=schema, selected_lock_sha256=lock_hash)
                     SignedCandidate.deliver(self, controls)
                     self.assertEqual(gate.request(fixture.project,environment="live",rehearsal="rehearsal",plan_sha256=self.plan)["status"], "blocked")
-                local_scan.update(schema="oci-sre-scan/3", selected_lock_sha256=self.binding["selected_lock_sha256"])
+                local_scan.update(schema=scanner.SCAN_SCHEMA, selected_lock_sha256=self.binding["selected_lock_sha256"])
                 # A descriptor alone cannot turn arbitrary app sources into a supported profile.
                 manifest = app / "package.json"
                 initial_manifest = manifest.read_bytes()

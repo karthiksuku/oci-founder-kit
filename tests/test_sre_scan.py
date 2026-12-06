@@ -1,8 +1,11 @@
 """Projection and read-only registry contract tests; no credentials or cloud access."""
 import copy
+import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import sre_scan as scan
@@ -48,14 +51,14 @@ class Scan(unittest.TestCase):
         runtime.update(Name="next", Version="1", FilePath="srv/node_modules/next/package.json")
         def read():
             projection = report(source, image, dev, selected_lock=scope)
-            return scan.gate_status(projection, now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1])
+            return scan.source_image_status(projection, now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1])
         self.assertEqual(read(), "unknown")  # Only a sibling's dependency shipped.
         runtime["Version"] = "2"
         self.assertEqual(read(), "passed")
         value = report(source, image, dev, selected_lock=scope)
-        self.assertEqual(scan.gate_status(value, now=NOW, image_digest=DIGEST,
+        self.assertEqual(scan.source_image_status(value, now=NOW, image_digest=DIGEST,
                         selected_lock_sha256=scan.lock_identity(sibling["Target"], "0"*64)), "unknown")
-        self.assertEqual(scan.gate_status(report(), now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1]), "unknown")
+        self.assertEqual(scan.source_image_status(report(), now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1]), "unknown")
         selected["Vulnerabilities"] = [{"Severity":"HIGH"}]
         self.assertEqual(read(), "blocked")
         selected["Vulnerabilities"] = []
@@ -66,11 +69,48 @@ class Scan(unittest.TestCase):
 
     def test_candidate_identity_and_database_freshness(self):
         clean = report()
-        self.assertEqual(scan.gate_status(clean, image_digest=DIGEST, source_revision=REV, now=NOW), "passed")
+        self.assertEqual(scan.source_image_status(clean, image_digest=DIGEST, source_revision=REV, now=NOW), "passed")
         for altered in ({"image_digest": CONFIG}, {"scanner_sha256": "0" * 64},
                         {"source_revision": "b" * 40}, {"database_updated_at": NOW - 86401},
                         {"observed_at": NOW + 1}, {"database_schema": 1}):
-            self.assertEqual(scan.gate_status(dict(clean, **altered), image_digest=DIGEST, source_revision=REV, now=NOW), "unknown")
+            self.assertEqual(scan.source_image_status(dict(clean, **altered), image_digest=DIGEST, source_revision=REV, now=NOW), "unknown")
+
+    def test_provider_applicability_and_legacy_reports_cannot_promote(self):
+        src, img, dev = observed()
+        terraform = src["Results"][1]
+        terraform["Misconfigurations"] = [
+            {"ID": rule, "Namespace": namespace, "Status": "PASS", "CauseMetadata": {"Provider": provider}}
+            for rule, namespace, provider, quantity in (
+                ("AWS-0019", "builtin.aws.config.aws0019", "AWS", 15),
+                ("AZU-0012", "builtin.azure.compute.azu0012", "Azure", 12),
+                ("GCP-0036", "builtin.google.compute.google0036", "Google", 24))
+            for _ in range(quantity)]
+        value = report(src, img, dev)
+        self.assertEqual(value["counts"]["terraform_checks"], 0)
+        self.assertEqual(value["oci_terraform"]["reported_checks"], 51)
+        self.assertEqual(scan.source_image_status(value, image_digest=DIGEST, source_revision=REV, now=NOW), "passed")
+        self.assertEqual(scan.source_image_status(value, image_digest=CONFIG, now=NOW), "unknown")
+        self.assertEqual(scan.source_image_status(value, image_digest=DIGEST, source_revision="b"*40, now=NOW), "unknown")
+        self.assertEqual(scan.gate_status(value, image_digest=DIGEST, now=NOW), "unknown")
+        for extra in ({"ID":"OCI-0001", "Status":"PASS", "Namespace":"builtin.oracle.compute.oracle0001"},
+                      {"ID":"OCI-9999", "Status":"PASS", "CauseMetadata":{"Provider":"Oracle"}}):
+            terraform["Misconfigurations"].append(extra)
+        self.assertEqual(report(src, img, dev)["counts"]["terraform_checks"], 0)
+        for schema in ("oci-sre-scan/2", "oci-sre-scan/3"):
+            historic = dict(value, schema=schema, selected_lock_sha256="a"*64)
+            historic.pop("oci_terraform")
+            historic["counts"] = dict(value["counts"], terraform_checks=51)
+            self.assertEqual(scan.gate_status(historic, image_digest=DIGEST, now=NOW), "unknown")
+            historic["counts"]["critical"] = 1
+            self.assertEqual(scan.gate_status(historic, image_digest=DIGEST, now=NOW), "blocked")
+        forged = dict(value, counts=dict(value["counts"], terraform_checks=51),
+                      oci_terraform=dict(value["oci_terraform"], status="passed"))
+        self.assertEqual(scan.gate_status(forged, image_digest=DIGEST, now=NOW), "unknown")
+        absent = dict(value)
+        absent.pop("oci_terraform")
+        self.assertEqual(scan.gate_status(absent, image_digest=DIGEST, now=NOW), "unknown")
+        terraform["Misconfigurations"][0]["Status"] = "FAIL"
+        self.assertEqual(scan.gate_status(report(src, img, dev), image_digest=DIGEST, now=NOW), "blocked")
 
     def test_dev_is_distinct_from_runtime_and_private_payload_is_not_projected(self):
         src, img, dev = observed()
@@ -111,6 +151,51 @@ class Scan(unittest.TestCase):
         self.assertEqual(scan.gate_status(report(src, img, dev), image_digest=DIGEST, now=NOW), "blocked")
         img["Results"][0]["Vulnerabilities"] = [{"Severity": "UNKNOWN"}]
         self.assertEqual(scan.gate_status(report(i=img), image_digest=DIGEST, now=NOW), "unknown")
+
+
+class ScannerProcess(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.tool = self.work / "fixture-tool"
+        self.tool.write_text(f"#!{sys.executable}\n" + """
+import os, sys, tempfile, time
+from pathlib import Path
+action = sys.argv[2]
+if action == "extract":
+    tmp = Path(tempfile.gettempdir())
+    assert tmp.parent == Path.cwd()
+    (tmp / "fixture").write_bytes(b"x" * 512)
+    print("ok")
+elif action == "large":
+    os.write(1, b"x" * 130)
+elif action == "forever":
+    time.sleep(5)
+elif action == "failed":
+    print('{"looks":"valid"}')
+    sys.exit(3)
+""")
+        self.tool.chmod(0o700)
+
+    def run_tool(self, action, mode="image"):
+        with mock.patch.object(scan, "MAX_REPORT", 128), mock.patch.object(scan, "MAX_EXTRACT_FILE", 1024):
+            return scan.scan_process(self.tool, [mode, action], self.work)
+
+    def test_image_scratch_can_exceed_report_limit_and_is_private_and_removed(self):
+        self.assertEqual(self.run_tool("extract"), b"ok\n")
+        self.assertEqual(list(self.work.iterdir()), [self.tool])
+        with self.assertRaisesRegex(ValueError, "SCANNER_UNAVAILABLE"):
+            self.run_tool("extract", mode="fs")
+
+    def test_oversize_failure_and_timeout_never_return_partial_results(self):
+        with self.assertRaisesRegex(ValueError, "OVERSIZED_REPORT"):
+            self.run_tool("large")
+        with self.assertRaisesRegex(ValueError, "SCANNER_UNAVAILABLE"):
+            self.run_tool("failed")
+        with mock.patch.object(scan, "SCAN_TIMEOUT", 0.3), self.assertRaises(subprocess.TimeoutExpired):
+            self.run_tool("forever")
+        self.assertEqual(list(self.work.iterdir()), [self.tool])
 
 
 class Registry(unittest.TestCase):

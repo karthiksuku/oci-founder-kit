@@ -20,7 +20,7 @@ import time
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY = "oci-founder-production/1"
+POLICY = "oci-founder-production/2"
 NAMESPACE = "oci-founder-production-v1"
 SCHEMA = "oci-sre-attestation/1"
 TRUST = Path("/etc/oci-founder-kit/sre-verifiers")
@@ -343,7 +343,10 @@ def request(project, *, environment, rehearsal, plan_sha256, _applying=None):
                 row("protected_verifier", "unknown", "administrator", "Check the enrolled public key, signature, clocks and exact candidate binding.")
             for control in profile_controls(profile):
                 observed = value["controls"][control]["observed_at"] if keys and isinstance(value["controls"][control], dict) else None
-                row(control, keys.get(control, "unknown"), "release-engineer", "Rerun the protected " + control + " check.",
+                instruction = ("Review the pinned scanner's source/image findings and OCI Terraform applicability. "
+                               "The current scanner cannot verify oracle/oci resource controls."
+                               if control == "security_scan" else "Rerun the protected " + control + " check.")
+                row(control, keys.get(control, "unknown"), "release-engineer", instruction,
                     observed if type(observed) is int else None)
             if keys and all(c["status"] == "passed" for c in result["checks"]):
                 result["status"] = "passed"
