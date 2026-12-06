@@ -1,8 +1,11 @@
 """Projection and read-only registry contract tests; no credentials or cloud access."""
 import copy
+import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import sre_scan as scan
@@ -111,6 +114,51 @@ class Scan(unittest.TestCase):
         self.assertEqual(scan.gate_status(report(src, img, dev), image_digest=DIGEST, now=NOW), "blocked")
         img["Results"][0]["Vulnerabilities"] = [{"Severity": "UNKNOWN"}]
         self.assertEqual(scan.gate_status(report(i=img), image_digest=DIGEST, now=NOW), "unknown")
+
+
+class ScannerProcess(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.tool = self.work / "fixture-tool"
+        self.tool.write_text(f"#!{sys.executable}\n" + """
+import os, sys, tempfile, time
+from pathlib import Path
+action = sys.argv[2]
+if action == "extract":
+    tmp = Path(tempfile.gettempdir())
+    assert tmp.parent == Path.cwd()
+    (tmp / "fixture").write_bytes(b"x" * 512)
+    print("ok")
+elif action == "large":
+    os.write(1, b"x" * 130)
+elif action == "forever":
+    time.sleep(5)
+elif action == "failed":
+    print('{"looks":"valid"}')
+    sys.exit(3)
+""")
+        self.tool.chmod(0o700)
+
+    def run_tool(self, action, mode="image"):
+        with mock.patch.object(scan, "MAX_REPORT", 128), mock.patch.object(scan, "MAX_EXTRACT_FILE", 1024):
+            return scan.scan_process(self.tool, [mode, action], self.work)
+
+    def test_image_scratch_can_exceed_report_limit_and_is_private_and_removed(self):
+        self.assertEqual(self.run_tool("extract"), b"ok\n")
+        self.assertEqual(list(self.work.iterdir()), [self.tool])
+        with self.assertRaisesRegex(ValueError, "SCANNER_UNAVAILABLE"):
+            self.run_tool("extract", mode="fs")
+
+    def test_oversize_failure_and_timeout_never_return_partial_results(self):
+        with self.assertRaisesRegex(ValueError, "OVERSIZED_REPORT"):
+            self.run_tool("large")
+        with self.assertRaisesRegex(ValueError, "SCANNER_UNAVAILABLE"):
+            self.run_tool("failed")
+        with mock.patch.object(scan, "SCAN_TIMEOUT", 0.3), self.assertRaises(subprocess.TimeoutExpired):
+            self.run_tool("forever")
+        self.assertEqual(list(self.work.iterdir()), [self.tool])
 
 
 class Registry(unittest.TestCase):

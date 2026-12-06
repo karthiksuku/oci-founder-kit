@@ -790,7 +790,7 @@
     },
     "docs/SRE-VERIFIER.md": {
       "executable": false,
-      "sha256": "ccb425b3f96ba8f9b2f3ee5d81462f8e588d5abbaf0196f399cd9bdd48a5dfd8"
+      "sha256": "a9e6ef6273ab0baabf327ac44184bbdd93a111f014ad411647e22e9fabe5859d"
     },
     "docs/SRE.md": {
       "executable": false,
@@ -1214,7 +1214,7 @@
     },
     "scripts/sre_scan.py": {
       "executable": false,
-      "sha256": "cc5b1b8aa41355b0f3e45cfc613f338b9838b645a9140d8ec176f969c2c49872"
+      "sha256": "0b7ea6234539fbe3b27c3bc83255081990c9a94d4816df1e33491c1036fe75eb"
     },
     "scripts/support.py": {
       "executable": false,
@@ -1842,7 +1842,7 @@
     },
     "tests/test_sre_scan.py": {
       "executable": false,
-      "sha256": "91ae775bb29b07c3160e0b66cf0473ce8fc704605bdea3c894d556c0bf0982c8"
+      "sha256": "1ad35f496d6bf422bc733db57595c6452afd9a4063d9300c574e689d0abf3017"
     },
     "tests/test_update.py": {
       "executable": false,

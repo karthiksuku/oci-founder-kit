@@ -11,6 +11,8 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import resource
+import selectors
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,6 +27,8 @@ REV = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 COUNTS = {"unknown", "high", "critical", "lower", "secrets", "misconfigs", "os_packages", "runtime_packages",
           "production_lock_packages", "development_inventory_packages", "terraform_checks", "dockerfile_checks"}
 MAX_REPORT = 96 * 1024**2
+MAX_EXTRACT_FILE = 256 * 1024**2
+SCAN_TIMEOUT = 300
 DAY = 86400
 
 
@@ -106,22 +110,52 @@ def sha(path):
 
 
 def read_json(path):
-    if path.stat().st_size > MAX_REPORT:
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_REPORT + 1)
+    if len(raw) > MAX_REPORT:
         raise ValueError("OVERSIZED_REPORT")
-    return json.loads(path.read_bytes())
+    return json.loads(raw)
 
 
 def scan_process(binary, args, workspace):
-    # Scanner configuration, suppressions and credentials from the caller's shell or
-    # source checkout must not influence a release result. No scanner auto-install.
-    env = {"HOME": str(workspace), "PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+    # Only image extraction needs room for large runtime binaries. The verified
+    # input keeps its own aggregate compressed and uncompressed size limits.
+    file_limit = MAX_EXTRACT_FILE if args[0] == "image" else MAX_REPORT
     def limit():
-        resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_REPORT, MAX_REPORT))
-    completed = subprocess.run([str(binary), *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                               stderr=subprocess.DEVNULL, env=env, cwd=workspace, timeout=300, preexec_fn=limit)
-    if completed.returncode or len(completed.stdout) > MAX_REPORT:
-        raise ValueError("SCANNER_UNAVAILABLE")
-    return completed.stdout
+        inherited = resource.getrlimit(resource.RLIMIT_FSIZE)[0]
+        maximum = file_limit if inherited == resource.RLIM_INFINITY else min(file_limit, inherited)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (maximum, maximum))
+
+    with tempfile.TemporaryDirectory(dir=workspace) as scratch:
+        env = {"HOME": str(workspace), "TMPDIR": scratch, "PATH": os.defpath,
+               "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        with subprocess.Popen([str(binary), *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, env=env, cwd=workspace, start_new_session=True,
+                              preexec_fn=limit) as proc, selectors.DefaultSelector() as ready:
+            try:
+                deadline = time.monotonic() + SCAN_TIMEOUT
+                ready.register(proc.stdout, selectors.EVENT_READ)
+                output = bytearray()
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or not ready.select(remaining):
+                        raise subprocess.TimeoutExpired(binary, SCAN_TIMEOUT)
+                    chunk = os.read(proc.stdout.fileno(), min(65536, MAX_REPORT - len(output) + 1))
+                    if not chunk:
+                        break
+                    if len(output) + len(chunk) > MAX_REPORT:
+                        raise ValueError("OVERSIZED_REPORT")
+                    output.extend(chunk)
+                if proc.wait(timeout=max(0, deadline - time.monotonic())):
+                    raise ValueError("SCANNER_UNAVAILABLE")
+                return output
+            except BaseException:
+                # A child may still hold the pipe after the scanner exits.
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                raise
 
 
 def snapshot(project, staging):
@@ -296,24 +330,26 @@ def run_scan(args, out):
         base = ["--cache-dir", str(args.cache_dir.resolve()), "--config", "", "--ignorefile", "", "--secret-config", "",
                 "--disable-telemetry", "--offline-scan", "--skip-db-update", "--skip-check-update", "--skip-java-db-update",
                 "--skip-vex-repo-update", "--include-non-failures", "--list-all-pkgs", "--format", "json"]
-        def report(name, mode, switches, target):
-            path = out / (name + ".json")
-            scan_process(args.trivy.resolve(), [mode, *base, "--scanners", switches, "--output", str(path), *target], w)
+        def report(name, arguments):
+            raw = scan_process(args.trivy.resolve(), arguments, w)
+            path = out / name
+            with path.open("xb") as stream:
+                stream.write(raw)
+            del raw
             return read_json(path)
-        source = report("source", "fs", "vuln,secret,misconfig", [str(staged)])
-        dev = report("including-development", "fs", "vuln", ["--include-dev-deps", str(staged)])
-        runtime = report("runtime", "image", "vuln,secret,misconfig", [
-            "--image-config-scanners", "secret,misconfig", "--input", str(image)])
-        sbom = out / "runtime.spdx.json"
-        scan_process(args.trivy.resolve(), ["convert", "--config", "", "--format", "spdx-json",
-                                            "--output", str(sbom), str(out / "runtime.json")], w)
+        source = report("source.json", ["fs", *base, "--scanners", "vuln,secret,misconfig", str(staged)])
+        dev = report("including-development.json", ["fs", *base, "--scanners", "vuln", "--include-dev-deps", str(staged)])
+        runtime = report("runtime.json", ["image", *base, "--scanners", "vuln,secret,misconfig",
+                         "--image-config-scanners", "secret,misconfig", "--input", str(image)])
+        sbom_file = out / "runtime.spdx.json"
+        sbom = report(sbom_file.name, ["convert", "--config", "", "--format", "spdx-json", str(out / "runtime.json")])
         # Refuse data if scanner/DB identity changes during inspection.
         version_after = json.loads(scan_process(args.trivy.resolve(), ["--config", "", "--cache-dir", str(args.cache_dir.resolve()),
                                                                         "version", "--format", "json"], w))
         if version != version_after or sha(args.trivy) != BINARY or gate.revision(project, project_helper) != rev:
             raise ValueError("SCANNER_CHANGED")
-        return projection(source, runtime, dev, version, read_json(sbom), source_revision=rev,
-                          image_digest=args.image_digest, config=config, sbom_digest="sha256:" + sha(sbom), now=int(time.time()), selected_lock=selected_lock)
+        return projection(source, runtime, dev, version, sbom, source_revision=rev,
+                          image_digest=args.image_digest, config=config, sbom_digest="sha256:" + sha(sbom_file), now=int(time.time()), selected_lock=selected_lock)
 
 
 def registry_result(call, target, *, image_id, scan_id=None, now):
