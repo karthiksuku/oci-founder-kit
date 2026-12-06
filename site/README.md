@@ -88,8 +88,9 @@ build alone does not establish a live deployment.
 
 ## Content and attribution
 
-The page, diagrams, icons and styles are original work under the repository's
-UPL-1.0 license. No official Oracle logo or proprietary icon set is included.
+The original site design, diagrams, icons and styles use the repository's
+UPL-1.0 license. The Console walkthrough serves locally bundled Oracle screens.
+See the [image sources and notices](../docs/assets/console/README.md).
 Manrope is self-hosted from the pinned Fontsource package under the SIL Open
 Font License; its copyright and license ship in
 [`public/licenses/manrope-OFL.txt`](public/licenses/manrope-OFL.txt).

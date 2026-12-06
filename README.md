@@ -25,6 +25,7 @@ It runs in your browser and asks for no credentials.
 [new-account fast track](docs/NEW-OCI-ACCOUNT.md). The first-run inspector works
 before you have credentials or an environment, then helps prepare a local target
 and the administrator handoff for users, groups and scoped access.
+[See the OCI Console screens for these steps](https://karthiksuku.github.io/oci-founder-kit/console/).
 
 Already using Claude Code or Codex? Open your app's project folder and paste this:
 

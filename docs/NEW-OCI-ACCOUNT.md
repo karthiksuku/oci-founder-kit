@@ -103,6 +103,11 @@ bypass an access restriction.
 ## Authenticate without sharing credentials
 
 First complete Oracle's [first-sign-in flow](https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingin_topic-Signing_In_for_the_First_Time.htm).
+On the identity-domain screen, choose the domain your administrator assigned
+and select **Next**. The Oracle example shows **Default**.
+
+![Oracle Cloud sign-in with the identity domain set to Default and a Next button.](assets/console/sign-in.png)
+
 Install the CLI through its [official instructions](https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm).
 Reuse a suitable existing profile. For browser-based access, run the official
 session command yourself and choose an unused profile when creating a new one:
@@ -177,11 +182,23 @@ to prepare workload resources; the agent does not automate these Console writes.
    creation and each membership change separately. Human groups are different
    from runtime dynamic groups. Follow Oracle's [group guide](https://docs.oracle.com/en-us/iaas/Content/Identity/groups/create-groups.htm)
    and [user-creation guide](https://docs.oracle.com/en-us/iaas/Content/Identity/users/create-user-accounts.htm).
+
+   ![Assign user to group with the example developer group selected and Administrators unchecked.](assets/console/group-membership.png)
+
+   In **Assign user to group**, confirm the reviewed group before selecting
+   **Assign user**. The workshop uses **oci-group**.
+
 3. **Establish the parent.** If missing, review the exact name and root-parent
    placement, then have the authorized administrator create the initial parent
    using [Oracle's compartment instructions](https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/To_create_a_compartment.htm).
    Pass its identifier privately to the kit. Application and state compartments
    are separate children created through subsequent reviewed kit plans.
+
+   ![Identity and Security with Compartments selected and the Create Compartment button highlighted.](assets/console/compartments.png)
+
+   Open **Identity & Security → Compartments** to look for the approved parent
+   before using **Create Compartment**.
+
 4. **Review permissions for the selected work.** Use existing authorized roles
    where possible. The legacy foundation's inspection grant cannot deploy an app.
    Select specific resource permissions for foundation provisioning, application
@@ -194,6 +211,12 @@ to prepare workload resources; the agent does not automate these Console writes.
    Roles remain separate; runtime identity and human enrollment are prerequisites.
    State and publication permissions have documented collateral authority. Review
    each role's remaining powers and exclusions before using it.
+
+   ![Policy list with the compartment filter set to Demo and the Create Policy button visible.](assets/console/policy-scope.png)
+
+   Check the compartment under **Applied filters**. It controls which policies
+   appear in this list. Review the parent policies as well to see what the group inherits.
+
 5. **Verify and hand back.** Check the intended operator can inspect the selected
    target; verify access to an unrelated target is denied unless separately
    authorized. Review state access with a separate identity. A private bucket

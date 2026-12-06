@@ -29,6 +29,13 @@ its native CLI identity. Do not claim that an unrun doctor passed.
    [key setup guide](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm).
    The API signing key is different from an instance SSH key. The private key
    never goes to GitHub, chat or browser code; OCI receives the public key only.
+
+   ![User settings showing API keys under Resources and the Add API key button above the empty key list.](../../../docs/assets/console/api-keys.png)
+
+   If your profile uses a signing key, open **Profile → User settings**, find
+   **API keys** and choose **Add API key**. After approval, upload or paste only
+   the public key. A temporary browser session skips this step.
+
 4. Keep config at `~/.oci/config` or a private explicit path outside the project.
    Use absolute key/token paths. Preserve unrelated profiles. On POSIX, set the
    private credential directory to mode 700 and config/key/token files to mode

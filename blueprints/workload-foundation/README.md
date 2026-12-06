@@ -28,6 +28,13 @@ doctor's explicit live read mode when authorized to inspect OCI metadata. Denied
 reads, inherited IAM, actual capacity and network overlap remain unknown until
 verified. Never select a different profile to circumvent an existing deny.
 
+To check an existing VCN, open its **Subnets** tab in the intended region.
+Compare **IPv4 CIDR block** and **Subnet access** for each subnet with the
+network plan. The kit expects a public load-balancer subnet and a private
+application subnet.
+
+![Subnets tab showing an available subnet, its IPv4 CIDR block and public subnet access.](../../docs/assets/console/vcn-subnets.png)
+
 To reuse existing infrastructure, provide an owner-only file containing mode
 reuse, existing target/backend selections, and certificate responsibility.
 The target and backend use the existing named-environment schemas.
