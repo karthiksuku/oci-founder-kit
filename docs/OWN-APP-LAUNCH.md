@@ -42,6 +42,10 @@ Use `--outcome blocked` for an unsuccessful check. The doctor labels a current p
 | Recovery and production | Restore to an isolated target. Rehearse rolling back to a previously accepted digest and test the customer action again. Bind the independent evidence to the pending **production** plan and separate rehearsal receipt via the [protected verifier](SRE-VERIFIER.md). The operator still needs approval of that exact plan. |
 | Close the trial | Revoke tester access, check retained resources against scoped readbacks and billing, and record the timestamp of each observation. Obtain a new approval for any cleanup. |
 
+To try the rollback check locally, run the Next.js example on two images and
+verify that the original customer action returns after restoring the first
+image. [Check the running container](../examples/migrate-nextjs/README.md#verify-the-running-container-and-rehearse-a-rollback)
+
 ## Record a launch others can reproduce
 
 ### Try the kit with independent founders

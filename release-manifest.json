@@ -706,7 +706,7 @@
     },
     "docs/OWN-APP-LAUNCH.md": {
       "executable": false,
-      "sha256": "7b37fdc8a1d473e9a428a413be97e941546862729c944807fe33960cf214aa4a"
+      "sha256": "86718e68ab4c7a0be5f8351c74bb22cc363a8360a4da6176a2f17fff4a2fc0e0"
     },
     "docs/PLAYBOOK.md": {
       "executable": false,
@@ -918,7 +918,7 @@
     },
     "examples/migrate-nextjs/README.md": {
       "executable": false,
-      "sha256": "a57b46253acb4a123d90e10cba4f6ba83a94d5a3af54e741bfa84ef21a1707da"
+      "sha256": "ba4501e4a737000b977d2790db36536009f0a98b84660cb82cf2d4836439aa40"
     },
     "examples/migrate-nextjs/app/api/checklist/route.js": {
       "executable": false,
@@ -954,7 +954,7 @@
     },
     "examples/migrate-nextjs/checks/browser.mjs": {
       "executable": false,
-      "sha256": "23204c3d90c2c11d68e9f21387086e62d22d0ab7ae76cca170585013522c0bc5"
+      "sha256": "0a92cac13bad166807364c0a9fd39d690a09126a2ad7afb0456b358b721ade42"
     },
     "examples/migrate-nextjs/lib/checklist.js": {
       "executable": false,
@@ -1766,7 +1766,7 @@
     },
     "tests/test_nextjs_migration.py": {
       "executable": false,
-      "sha256": "7c316a749d08f2d384ce8402af99dbfda4d01c8c1e88e1de2646c7483fedf23d"
+      "sha256": "86bf512d54c04b85da6017b2b2c97a7e7af4284d89a5bffc82d026972686efe9"
     },
     "tests/test_oci_doctor.py": {
       "executable": false,
