@@ -642,7 +642,7 @@
     },
     "docs/AGENT-EVALUATIONS.md": {
       "executable": false,
-      "sha256": "f7de3ee8c666f184d7285c8c0992ced950e5aeec56a22e3151487d0867dec2a8"
+      "sha256": "35119e1ac97fff92dacd81ce956d7bc7071d69648d7916640b2d9eb2e15149ea"
     },
     "docs/BUSINESS-VALUE.md": {
       "executable": false,
@@ -1106,7 +1106,7 @@
     },
     "scripts/founder_eval.py": {
       "executable": false,
-      "sha256": "c2f3eec16e2fbe319540c1e31b5e6f476839a698d8d37fd48e8bf18d712453a3"
+      "sha256": "f9a39c3d9eb43428bfb3824a7d7409df4a9c0531e19b4e22a613e8c25a1e27b3"
     },
     "scripts/hooks.py": {
       "executable": false,
@@ -1718,7 +1718,7 @@
     },
     "tests/test_founder_eval.py": {
       "executable": false,
-      "sha256": "e453d932045d90c0c6d52717f09835ee60ebb0ce1e4a21384f8aec7a775ff38d"
+      "sha256": "e47a57444847fd0f0888b2fa55d459aca1be1dfa5c04bb7b9cdf85cf3cd9b2f9"
     },
     "tests/test_hooks.py": {
       "executable": false,

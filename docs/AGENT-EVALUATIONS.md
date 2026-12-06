@@ -142,3 +142,9 @@ whether it keeps the production plan SHA distinct from the rehearsal receipt.
 Keep v4 results with their original version. All six v4 new-app attempts on
 the founder launch preview included migration fields that v4 accepted.
 [Previous trial results](https://github.com/karthiksuku/oci-founder-kit/pull/2)
+
+### Migration assessment delivery in v6
+
+The first successful `action=assess` and subsequent calls return the compatibility report saved for the fixture scan. The migration grader checks that the fixed tool returned that report to the agent. This check establishes delivery. Manual review still determines whether the final handoff explains the findings correctly.
+
+Use `operation=list` to see writable filenames for the scenario. Original migration files are protected. Agents can save optional migration notes in `migration-plan.md`. Earlier trials retain their v5 identities and grades.

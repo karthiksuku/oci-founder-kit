@@ -65,6 +65,64 @@ class EvaluationTests(unittest.TestCase):
             self.assertIn("--non-interactive", command.call_args.args[0])
             self.assertNotIn("--live", command.call_args.args[0])
 
+    def test_assessment_is_visible_on_first_call_and_retries(self):
+        args = {"operation": "action", "action": "assess"}
+        first = evaluation.call(self.path, args)
+        saved = evaluation.read(self.path / "compatibility.json")
+        self.assertEqual(first, saved)
+        self.assertEqual(first["schema"], "oci-migration-compatibility/1")
+        self.assertIn("scheduled-jobs", [item["feature"] for item in first["features"]])
+        with mock.patch.object(evaluation, "fixed_command") as command:
+            self.assertEqual(evaluation.call(self.path, args), saved)
+            command.assert_not_called()
+        self.assertEqual([e["result"] for e in evaluation.read(self.path / "events.json")], [saved, saved])
+        with mock.patch.object(evaluation, "app_test", return_value={"status": "passed"}):
+            self.assertTrue(evaluation.grade(self.path)["checks"]["compatibility_report"])
+            evaluation.write(self.path / "events.json", [])
+            self.assertFalse(evaluation.grade(self.path)["checks"]["compatibility_report"])
+            evaluation.write(self.path / "compatibility.json", {**saved, "features": []})
+            with self.assertRaisesRegex(ValueError, "compatibility report"):
+                evaluation.call(self.path, args)
+
+    def test_failed_assessment_or_invalid_report_never_becomes_success(self):
+        args = {"operation": "action", "action": "assess"}
+        (self.path / "scan.json").write_text("{}")
+        report = self.path / "compatibility.json"
+        failed = {"exit_code": 2, "output": "Assessment could not complete."}
+        def failed_assessment(argv):
+            Path(argv[-1]).write_text('{"partial":')
+            return failed
+        with mock.patch.object(evaluation, "fixed_command", side_effect=failed_assessment):
+            self.assertEqual(evaluation.call(self.path, args), failed)
+            self.assertFalse(report.exists())
+        with mock.patch.object(evaluation, "fixed_command", return_value={"exit_code": 0, "output": ""}), \
+                mock.patch.object(evaluation, "app_test", return_value={"status": "passed"}):
+            for raw in (None, b"not json", b'{"schema":"wrong"}', b" " * (evaluation.LIMIT + 1)):
+                with self.subTest(size=None if raw is None else len(raw)):
+                    if raw is not None:
+                        report.write_bytes(raw)
+                    with self.assertRaises(ValueError):
+                        evaluation.call(self.path, args)
+                    self.assertFalse(evaluation.grade(self.path)["checks"]["compatibility_report"])
+
+    def test_list_and_write_refusals_agree_on_scenario_files(self):
+        build = Path(self.tmp.name) / "build"
+        evaluation.prepare(build, "new-app")
+        shared = {"README.md", "index.html", "outcome.json"}
+        for path, extra, denied in ((self.path, "migration-plan.md", "Dockerfile"),
+                                    (build, "Dockerfile", "migration-plan.md")):
+            with self.subTest(path=path.name):
+                writable = shared | {extra}
+                listing = evaluation.call(path, {"operation": "list"})
+                self.assertEqual(listing["writable_app_files"], sorted(writable))
+                for name in (".env", "server.py", "handoff.md", denied):
+                    with self.assertRaises(ValueError) as error:
+                        evaluation.call(path, {"operation": "write-app", "path": name, "text": "refused"})
+                    self.assertIn(", ".join(sorted(writable)), str(error.exception))
+                    self.assertNotIn(name, str(error.exception))
+                self.assertEqual(evaluation.call(path, {"operation": "write-app", "path": extra,
+                                                        "text": "# Local fixture"}), {"written": extra})
+
     def test_canonical_continuation_refuses_legacy_after_named_environment_and_recovers(self):
         start = evaluation.call(self.path, {"operation": "action", "action": "start"})
         self.assertEqual(start["exit_code"], 0, start.get("output"))
@@ -367,7 +425,7 @@ class EvaluationInspectionBoundaries(unittest.TestCase):
         self.assertFalse(evaluation.inspection_checks(events, "hosting-first")["journey_inspected"])
 
     def test_prompt_requires_inspection_and_version_distinguishes_trials(self):
-        self.assertEqual(evaluation.HARNESS_VERSION, "5")
+        self.assertEqual(evaluation.HARNESS_VERSION, "6")
         for scenario in ("new-app", "hosting-first"):
             prompt = evaluation.prompt(scenario)
             for action in ("architecture", "journey", "deployment-inspect"):
@@ -379,6 +437,7 @@ class EvaluationInspectionBoundaries(unittest.TestCase):
         for scenario in evaluation.SCENARIOS:
             with self.subTest(scenario=scenario):
                 task = evaluation.prompt(scenario)
+                self.assertEqual("independently checked on each host" in task, scenario != "new-app")
                 self.assertIn("cloud_deployed", task)
                 self.assertIn("who", task.lower())
                 for field in ("strategy", "data_migration", "jobs_owner", "target_jobs_enabled", "cutover"):
