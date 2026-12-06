@@ -914,11 +914,11 @@
     },
     "examples/migrate-nextjs/Dockerfile": {
       "executable": false,
-      "sha256": "1f25777b2575f72682388d44f3a88cef79ca756d993c2dff50fff8d3c7e60003"
+      "sha256": "b3bcd40d77d2407a38de4304e198e119ef6b803530c6b29c1141bb7b9b611628"
     },
     "examples/migrate-nextjs/README.md": {
       "executable": false,
-      "sha256": "ba4501e4a737000b977d2790db36536009f0a98b84660cb82cf2d4836439aa40"
+      "sha256": "8c6a3447ddf1977f166bb67b2c52fbb2671199679bf4080f1c81d7b84c07c491"
     },
     "examples/migrate-nextjs/app/api/checklist/route.js": {
       "executable": false,

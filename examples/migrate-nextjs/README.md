@@ -68,8 +68,11 @@ separate checks for applications that use them.
 
 ## Container packaging
 
-The Dockerfile builds only the standalone variant, copies the traced output and
-assets, and runs as the unprivileged `node` user. Its health check uses `/healthz`.
+The Dockerfile builds the standalone app with Node.js and npm, then copies its
+traced output and assets into a separate Debian 13 runtime. The runtime uses
+Node.js 22 as UID 65532 and checks `/healthz` directly with Node. It includes
+the application dependencies and CA certificates. npm is only needed at build
+time. [Distroless Node.js image](https://github.com/GoogleContainerTools/distroless/blob/main/nodejs/README.md)
 It includes no registry login, push, IAM or deployment commands.
 
 With a local Docker daemon selected, from this example directory:
@@ -147,12 +150,12 @@ The dated npm production-dependency audit reported zero advisories. That result
 is not a security certification; rerun audits and review updates when adopting
 the sample. No Vercel account, OCI deployment or production traffic was tested.
 
-Dependencies are exact-pinned with an npm lockfile: Next.js **16.4.6**, React and
-React DOM **19.3.1**. The container pins `node:22.23.4-bookworm-slim` by patch tag;
-the base image is not pinned to an immutable digest. Review dependency and base
-image updates and rerun the rehearsal before adopting a different version.
+The npm lockfile pins Next.js **16.4.6**, React and React DOM **19.3.1**.
+Both Dockerfile base references are pinned by digest. The tested Linux/amd64
+builder uses Node.js **22.23.4** and the runtime uses **22.23.5**. When updating
+either digest, rebuild and rerun the browser, rollback and vulnerability checks.
 
-On **6 December 2026**, a local Linux/amd64 build using the resolved Node base
+On **6 December 2026**, a local Linux/amd64 build using the previous full Node runtime
 `node@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d`
 produced image manifest `sha256:f6781526fc4f3b59011b74f2428e3aa8e91382eaffbe9a1459b508e18bc2ff58`.
 An offline Trivy 0.76.2 image scan with the December 5 advisory database
@@ -160,6 +163,12 @@ reported **2 critical and 52 high-severity occurrences** in Debian packages
 and the bundled npm tooling. That image is blocked for production. The browser
 rollback exercise can still be reproduced locally. For a release, build with
 an updated runtime and scan the exact resulting image.
+
+With the separate nonroot runtime above, fresh scans of both checklist image
+revisions against that same database reported **zero critical, high or unknown-severity
+findings and 44 lower-severity occurrences per image**. The app-only scans had no Terraform
+coverage. Recheck the complete deployment configuration and the exact published
+image in the selected environment before promotion. [Release scan guide](../../recipes/sre-ci/README.md#candidate-image)
 
 The app and parity runner are original example code under this repository's
 [UPL-1.0 license](../../LICENSE). Next.js, React and React DOM are MIT-licensed
