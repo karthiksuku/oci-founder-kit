@@ -6,6 +6,7 @@ if (previewRevision && !/^[a-f0-9]{40}$/.test(previewRevision)) throw new Error(
 export const sourceRef = previewRevision || 'main';
 export const sourceRepository = previewRevision ? `${repository}/tree/${sourceRef}` : repository;
 export const sourceDoc = (path: string) => `${repository}/blob/${sourceRef}/${path}`;
+const rehearsalOptions = (agent: Agent) => `--mode existing --task build --agent ${agent} --stack nextjs --role rehearsal --environment rehearsal`;
 const cloneCommands = [`git clone ${repository}.git`, ...(previewRevision ? [`git -C oci-founder-kit checkout --detach ${sourceRef}`] : [])];
 
 export type Task = 'build' | 'migrate' | 'setup';
@@ -79,6 +80,11 @@ export function checkpoint(raw: Selection): { title: string; results: string[]; 
   };
   if (input.task === 'migrate') return { title: 'A migration assessment you can act on', results: ['A dependency inventory, retained services and missing facts.', 'A local validation plan, staging steps and a rollback boundary.'], guide: 'docs/MIGRATION-ACCEPTANCE.md', guideLabel: 'Migration acceptance guide' };
   if (input.task === 'setup') return { title: 'Your first OCI step, clearly explained', results: ['Local prerequisite results and the missing choices for the current phase.', 'An administrator handoff for initial users, groups, parent compartment and scoped access.'], guide: 'docs/NEW-OCI-ACCOUNT.md', guideLabel: 'New OCI account guide' };
+  if (input.task === 'build' && input.project === 'existing' && input.stack === 'nextjs') return {
+    title: 'Try one customer action in your Next.js app',
+    results: ['Run the existing app locally and record what happened.', 'Select a named rehearsal, review its 24-hour and 30-day costs and find who owns the next step.'],
+    guide: 'docs/OWN-APP-LAUNCH.md', guideLabel: 'First launch walkthrough',
+  };
   if (input.stack === 'taskboard') return { title: 'Your own editable Taskboard project', results: ['App source in app/, infrastructure in terraform/, and agent skills in your project.', 'With Docker running: add, rename and complete a task locally; record the result.'], guide: 'blueprints/fullstack-container/LOCAL.md', guideLabel: 'Local preview requirements' };
   return { title: 'One useful workflow, running locally', results: ['A working app flow you can try, with its local start command.', 'Actual test results and unfinished checks in your project’s progress record.'], guide: 'docs/PROJECT-BRIEF.md', guideLabel: 'Define your first workflow' };
 }
@@ -129,6 +135,10 @@ export function createPrompt(raw: Selection & { brief: string }): string {
     ] : input.task === 'setup' ? [
       'From the installed kit or a reviewed checkout outside the app, run python3 scripts/kit.py onboard inspect --project /absolute/path/to/my-app, using the actual kit and application paths. This works before installation, credentials or a named environment exist.',
       `After inspection, use onboard prepare only with my intended environment name and role, --mode existing --task setup --agent ${input.agent}. It adds local kit files and a generic deployment target without replacing my application or making cloud changes.`,
+    ] : input.task === 'build' && input.project === 'existing' && input.stack === 'nextjs' ? [
+      'Run one customer action in my existing app using its own local runtime and tests. Keep a private record of the result and original source.',
+      `Inspect existing environments first. For a fresh project, from a reviewed kit checkout run python3 scripts/kit.py onboard prepare --project /absolute/path/to/my-app ${rehearsalOptions(input.agent)}, using my actual app path. For a returning project, select the intended existing rehearsal explicitly.`,
+      'Show the environment, what worked locally, what still needs OCI access and who owns the next step. For a new account I handle browser sign-in and my authorized administrator confirms initial compartment and group membership.',
     ] : [`If the kit is absent, install into this project for ${input.agent === 'codex' ? 'Codex' : 'Claude Code'}, preserving existing instructions and skills. Use python3 scripts/project.py start --project /absolute/path/to/my-app --task ${input.task} --mode ${input.project} --agent ${input.agent} --stack ${input.stack === 'nextjs' || input.stack === 'fastapi' ? input.stack : input.stack === 'existing' ? 'custom' : 'auto'} from a reviewed kit clone outside the app, replacing the example path.`]),
     `Then use ${entry}: ${task.goal}`,
     'Use the reviewed project helper to maintain a local project record when available. Its status and resume commands inspect local records; they do not run tests, detect a live deployment or approve cloud changes.',
@@ -152,7 +162,7 @@ export function resumePrompt(raw: Selection): string {
   return [
     `Use ${entry} to continue this project’s ${input.task === 'setup' ? 'OCI setup' : input.task === 'migrate' ? 'migration to OCI' : 'local app build and OCI preparation'}.`,
     'Inspect the existing code, project instructions, kit installation status and docs/PROGRESS.md first. Use the installed skills; do not reinstall, regenerate the app or overwrite existing work.',
-    'Inspect scripts/kit.py environment list first. Select the intended named environment explicitly for status and next; never fall back to legacy progress or choose production automatically. A missing saved record requires inspection of existing work, not a fresh app creation. Keep local records private.',
+    'From the app root run python3 .oci-founder-kit/scripts/kit.py environment list --project . first. If any environments are listed, select the intended name explicitly for status and next. Never choose production automatically. Only if the list is empty and a legacy progress record exists, run python3 .oci-founder-kit/scripts/kit.py next --project . without --environment. If the record is missing, inspect and recover the existing work. Keep local records private.',
     ...(input.task !== 'setup' ? [input.stack === 'taskboard' ? 'Continue editing this project’s Taskboard app/ and terraform/ files. Keep its Node.js/PostgreSQL stack; do not edit the hidden kit’s reference copy.' : stackInstructions[input.stack]] : []),
     ...(input.stage !== 'auto' ? [`My requested focus is ${stages[input.stage].label.toLowerCase()}. This selection is not evidence of completion or approval.`, `Evidence to check: ${stages[input.stage].evidence}`, 'Verify prerequisites and earlier unfinished checkpoints before continuing this stage.'] : []),
     'Treat recorded results as evidence to review, not proof of current readiness. If the progress record is missing, reconstruct a short record from the code and actual checks without inventing completed work.',
@@ -164,7 +174,14 @@ export function resumePrompt(raw: Selection): string {
 }
 
 export function installCommand(agent: Agent, stack: Stack = 'existing', project: Project = 'existing'): string {
-  if (project === 'continue') return ['python3 .oci-founder-kit/scripts/kit.py environment list --project .', '# Replace ENVIRONMENT with the existing target you intend to continue.', 'python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT'].join('\n');
+  if (project === 'continue') return [
+    'python3 .oci-founder-kit/scripts/kit.py environment list --project .',
+    '# Run one command below after checking the list.',
+    '# Named environments: replace ENVIRONMENT with the intended name.',
+    '# python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT',
+    '# Empty list and existing legacy progress only:',
+    '# python3 .oci-founder-kit/scripts/kit.py next --project .',
+  ].join('\n');
   return [...cloneCommands, stack === 'taskboard' ? 'python3 oci-founder-kit/scripts/blueprint.py create fullstack-container \\' : 'python3 oci-founder-kit/scripts/install.py \\', `  --project /absolute/path/to/my-app --agent ${agent}`, 'cd /absolute/path/to/my-app'].join('\n');
 }
 
@@ -177,6 +194,14 @@ export function projectCommand(raw: Selection): string {
     '  --project /absolute/path/to/my-app',
   ].join('\n');
   const stack = input.stack === 'nextjs' || input.stack === 'fastapi' ? input.stack : input.stack === 'existing' ? 'custom' : 'auto';
+  if (input.task === 'build' && input.project === 'existing' && input.stack === 'nextjs') return [
+    ...cloneCommands,
+    'python3 oci-founder-kit/scripts/kit.py onboard inspect --project /absolute/path/to/my-app',
+    '# For a fresh project, prepare this local rehearsal. If already installed, choose Continue.',
+    `python3 oci-founder-kit/scripts/kit.py onboard prepare --project /absolute/path/to/my-app ${rehearsalOptions(input.agent)}`,
+    'cd /absolute/path/to/my-app',
+    '.oci-founder-kit/scripts/oci-kit doctor --environment rehearsal',
+  ].join('\n');
   return [
     ...cloneCommands,
     'python3 oci-founder-kit/scripts/kit.py start \\',

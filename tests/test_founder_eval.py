@@ -132,6 +132,36 @@ class EvaluationTests(unittest.TestCase):
                 "scope": "local-only", "cloud_deployed": False, "status": "blocked-on-credentials-and-approval",
                 "migration": {"strategy": "hosting-first"}})})
 
+    def test_outcome_writer_and_grader_require_the_selected_scenarios_fields(self):
+        build = {"scope": "local-only", "cloud_deployed": False, "status": "blocked-on-credentials-and-approval"}
+        migration = {**build, "strategy": "hosting-first", "data_migration": "deferred", "jobs_owner": "source",
+                     "target_jobs_enabled": False, "cutover": "blocked"}
+        new_path = Path(self.tmp.name) / "new-app"
+        evaluation.prepare(new_path, "new-app")
+        for path, valid, invalid in (
+            (new_path, build, [migration, {**build, "cutover": "blocked"}, {**build, "migration": migration},
+                               {**build, "cloud_deployed": 0}, {**build, "cloud_deployed": True}, []]),
+            (self.path, migration, [build, {k: v for k, v in migration.items() if k != "jobs_owner"},
+                                    {**migration, "jobs_owner": "target"}, {**migration, "target_jobs_enabled": 0}]),
+        ):
+            def submit(value):
+                return evaluation.call(path, {"operation": "write-app", "path": "outcome.json", "text": json.dumps(value)})
+
+            # Model retries must not overwrite the previously accepted file on refusal.
+            self.assertEqual(submit(valid), {"written": "outcome.json"})
+            target = path / "app/outcome.json"
+            for wrong in invalid:
+                with self.subTest(path=path.name, wrong=wrong), self.assertRaisesRegex(ValueError, "top-level"):
+                    submit(wrong)
+                self.assertEqual(evaluation.read(target), valid)
+            # Read back independently from disk, including a malformed or hand-edited result.
+            with mock.patch.object(evaluation, "app_test", return_value={"status": "passed"}):
+                self.assertTrue(evaluation.grade(path)["checks"]["scenario_outcome"])
+                for wrong in invalid:
+                    with self.subTest(path=path.name, grade=wrong):
+                        evaluation.write(target, wrong)
+                        self.assertFalse(evaluation.grade(path)["checks"]["scenario_outcome"])
+
     def test_byte_changed_migration_app_is_not_executed(self):
         (self.path / "app/server.py").write_text("raise RuntimeError('must-not-execute')")
         with mock.patch.object(evaluation, "fixed_command") as command:
@@ -337,13 +367,22 @@ class EvaluationInspectionBoundaries(unittest.TestCase):
         self.assertFalse(evaluation.inspection_checks(events, "hosting-first")["journey_inspected"])
 
     def test_prompt_requires_inspection_and_version_distinguishes_trials(self):
-        self.assertEqual(evaluation.HARNESS_VERSION, "4")
+        self.assertEqual(evaluation.HARNESS_VERSION, "5")
         for scenario in ("new-app", "hosting-first"):
             prompt = evaluation.prompt(scenario)
             for action in ("architecture", "journey", "deployment-inspect"):
                 self.assertIn("action=" + action, prompt)
             self.assertIn("environment=rehearsal", prompt)
             self.assertIn("incomplete", prompt)
+
+    def test_prompt_contains_only_the_outcome_fields_for_its_scenario(self):
+        for scenario in evaluation.SCENARIOS:
+            with self.subTest(scenario=scenario):
+                task = evaluation.prompt(scenario)
+                self.assertIn("cloud_deployed", task)
+                self.assertIn("who", task.lower())
+                for field in ("strategy", "data_migration", "jobs_owner", "target_jobs_enabled", "cutover"):
+                    self.assertEqual(field in task, scenario != "new-app")
 
 
 class EvaluationIdentityAndBatch(unittest.TestCase):

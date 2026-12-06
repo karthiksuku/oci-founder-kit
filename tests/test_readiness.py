@@ -55,6 +55,14 @@ class Readiness(unittest.TestCase):
         self.assertEqual(packet["recheck_command"][-3:], ["--environment", self.config["name"], "--live"])
         self.assertNotIn("PRIVATE_PROVIDER_ERROR", json.dumps(result))
         self.assertNotIn("ocid1", json.dumps(result))
+        text = "\n".join(r.summary_lines(result))
+        self.assertIn("Environment: rehearsal", text)
+        self.assertIn("GetVcn", text)
+        self.assertIn("VCN_READ", text)
+        self.assertIn("selected VCN compartment", text)
+        self.assertIn("authorized", text)
+        self.assertIn("--environment rehearsal --live", text)
+        self.assertNotIn("PRIVATE_PROVIDER_ERROR", text)
 
     def test_successful_reads_do_not_prove_capacity_or_runtime(self):
         def successful(argv, **kwargs):
@@ -105,6 +113,10 @@ class Readiness(unittest.TestCase):
         self.doctor.diagnose = diagnose
         result = self.run_with(lambda *_a, **_k: self.fail("expired session must not invoke OCI"))
         self.assertEqual(result["status"], "blocked")
+        text = "\n".join(r.summary_lines(result))
+        self.assertIn("Next (founder)", text)
+        self.assertIn("browser session", text)
+        self.assertNotIn("--live", text)
 
 
 if __name__ == "__main__":

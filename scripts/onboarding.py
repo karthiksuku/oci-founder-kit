@@ -10,6 +10,7 @@ import configparser
 import importlib.util
 import os
 from pathlib import Path
+import shlex
 import shutil
 import sys
 
@@ -282,15 +283,20 @@ def prepare(project, *, environment=None, role=None, mode="existing", task=None,
 
 def render(value):
     print("OCI onboarding · " + value["status"] + " · local only")
+    print("Environment: " + (value.get("environment") or "none selected"))
     if "tools" in value:
+        print("Local: kit " + value["installation"] + ". Inspection did not run the application's tests.")
         print("Tools: " + ", ".join(k + "=" + v for k, v in value["tools"].items()))
         for phase in value["phases"]:
             print(f"{phase['id']}: {phase['status']} · {phase['owner']}")
         if value["missing"]:
             print("Missing choices: " + ", ".join(value["missing"]))
     else:
-        print("Local changes: " + ", ".join(value["changes"]))
-    print("Next: " + value["next_action"]["instruction"])
-    import shlex
-    print(shlex.join(value["next_action"]["command"]))
-    print("Guide: " + value.get("guide", GUIDE))
+        changes = ", ".join(value["changes"]) or "selected access choices already saved"
+        print("Local: " + changes + ". App tests were not run.")
+    print("OCI: for a new account, the owner completes activation, sign-in and MFA. An authorized administrator confirms the initial compartment and group membership. Cloud access is unverified.")
+    action = value["next_action"]
+    owner = action.get("owner", "founder" if value.get("dry_run") else "agent")
+    print(f"Next ({owner}): " + action["instruction"])
+    print(shlex.join(action["command"]))
+    print("Guide: " + action.get("guide", value.get("guide", GUIDE)))

@@ -2,7 +2,33 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkpoint, createPrompt, defaultSelection, installCommand, normalizeSelection, projectCommand, readFragment, resumePrompt, selectionFragment, stages, handoff, type Agent, type Task } from '../src/lib/prompt.ts';
 
+test('an existing Next.js app gets the same named rehearsal in the agent prompt and terminal', () => {
+  for (const agent of ['claude', 'codex'] as const) {
+    const choice = { task: 'build', project: 'existing', stack: 'nextjs', agent } as const;
+    const prompt = createPrompt({ ...choice, brief: '' });
+    for (const text of [prompt, projectCommand(choice)]) {
+      assert.match(text, /onboard prepare/);
+      assert.match(text, /--environment rehearsal/);
+      assert.match(text, new RegExp(`--agent ${agent}`));
+    }
+    assert.match(prompt, /customer action/);
+    assert.match(checkpoint(choice).guide, /OWN-APP-LAUNCH/);
+  }
+});
+
 for (const agent of ['codex', 'claude'] as Agent[]) {
+  test(`${agent} continuation distinguishes named environments from legacy-only progress`, () => {
+    const choice = { task: 'build', agent, project: 'continue', stack: 'nextjs' } as const;
+    const prompt = createPrompt({ ...choice, brief: '' });
+    const commands = projectCommand(choice).split('\n');
+    assert.match(prompt, /If any environments are listed, select the intended name explicitly/);
+    assert.match(prompt, /Only if the list is empty and a legacy progress record exists/);
+    assert.deepEqual(commands.filter(line => !line.startsWith('#')), [
+      'python3 .oci-founder-kit/scripts/kit.py environment list --project .',
+    ]);
+    assert.ok(commands.includes('# python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT'));
+    assert.ok(commands.includes('# python3 .oci-founder-kit/scripts/kit.py next --project .'));
+  });
   for (const task of ['build', 'migrate', 'setup'] as Task[]) {
     test(`${agent}/${task} keeps approval and credential boundaries`, () => {
       const prompt = createPrompt({ task, agent, stack: 'existing', brief: 'A project tracker for small teams.' });

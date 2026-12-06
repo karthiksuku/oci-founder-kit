@@ -16,9 +16,7 @@ Work in your own project. Get help with credentials, compartments, security and 
 **Preparing to launch?** [Test your app, check a production release and set up on-call monitoring](docs/SRE.md).
 The SRE preview gives Claude Code and Codex the same rehearsal checklist and a production decision tied to the exact image and plan.
 
-For your own Next.js app, follow the [first launch walkthrough](docs/OWN-APP-LAUNCH.md).
-It connects your repository and existing services to the [24-hour and 30-day cost preview](docs/LAUNCH-COST.md),
-a [private first-customer trial](docs/CUSTOMER-TRIAL.md) and a rehearsed rollback.
+**Already have a Next.js app?** Open it in Claude Code or Codex and ask it to run one customer action with the app's existing tests. Then prepare a named rehearsal. The [first launch walkthrough](docs/OWN-APP-LAUNCH.md) shows what to record, how to resume, and how to see the [24-hour and 30-day cost estimate](docs/LAUNCH-COST.md) before approving a cloud change. You can start without an OCI account. After deployment, use the [private first-customer trial](docs/CUSTOMER-TRIAL.md).
 The optional [B2B workspace starter](blueprints/b2b-workspace/README.md) demonstrates invitations,
 roles, exports and offboarding across two organizations. Live OCI acceptance is pending.
 
@@ -97,10 +95,20 @@ Next.js/FastAPI stack when that fits better. [Creation and installation →](doc
 
 ### Come back without starting over
 
-Choose **Continue a project** on the website, or run this in your app folder:
+Choose **Continue a project** on the website, or list the saved environments
+from your app folder. If the list contains names, replace `ENVIRONMENT` with
+the existing target you intend to continue.
 
 ```sh
-python3 .oci-founder-kit/scripts/project.py resume --project .
+python3 .oci-founder-kit/scripts/kit.py environment list --project .
+# Replace ENVIRONMENT with a name from the list.
+python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT
+```
+
+If the list succeeds and is empty, an older project can continue its original progress record:
+
+```sh
+python3 .oci-founder-kit/scripts/kit.py next --project .
 ```
 
 The helper checks private progress, source changes and recorded evidence, then
