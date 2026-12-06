@@ -38,7 +38,7 @@
     },
     "README.md": {
       "executable": false,
-      "sha256": "02188b30f743c2c84fc66f852ac8bd829467db13379766940ab3c7a6108ec02f"
+      "sha256": "45183d51c2f77d732037d24f795adc828a02b6110d73ea1c7ce4803ad0f73643"
     },
     "SECURITY.md": {
       "executable": false,
@@ -634,7 +634,7 @@
     },
     "docs/NEW-OCI-ACCOUNT.md": {
       "executable": false,
-      "sha256": "a2ac228897d4110a65d97dfd538d782b5752b664f318a4dca1a10c2d93b7ee55"
+      "sha256": "d1346ccc60ed6a1a6f3169b05b1427e54fc5d025e32aaa3e0abc7e1a2ffd1457"
     },
     "docs/ONBOARDING-RESEARCH.md": {
       "executable": false,
@@ -722,11 +722,15 @@
     },
     "docs/START-HERE.md": {
       "executable": false,
-      "sha256": "b7e5a938944ab7cee5c80e71151a8c66179c95bb73b3c44064e0b348815474ef"
+      "sha256": "9719c3f35d97043e47dda165a19431d82e540dc0d3f95fe3c33f3e132428b94c"
     },
     "docs/STARTER-PATTERNS.md": {
       "executable": false,
       "sha256": "8417fdad5cc392c733ec903142e3e6fef0e44c1d5c0a2fbbd4cd7bfa1050699a"
+    },
+    "docs/WELCOME-TO-OCI.md": {
+      "executable": false,
+      "sha256": "142552387f6db8127d7467ed55f755696b86d6b77e6ebc4d140410981bbfb61f"
     },
     "docs/WELL-ARCHITECTED-REPORT.md": {
       "executable": false,
@@ -791,6 +795,50 @@
     "docs/assets/hero.svg": {
       "executable": false,
       "sha256": "2a762abb5cc1b5200736be932261ae350a0b89bd736ba9044f9c5b4d95171d03"
+    },
+    "docs/assets/welcome/README.md": {
+      "executable": false,
+      "sha256": "8912423c181e6aad6cf18bb9973d0d61fa19fc71c1c5fc1640eef3cc3d87f3ff"
+    },
+    "docs/assets/welcome/cloud-account-name.png": {
+      "executable": false,
+      "sha256": "f104b069a52edd4be986968b1ef388274011bc55f0099ba45c386e82c62a0705"
+    },
+    "docs/assets/welcome/compartment-parent.png": {
+      "executable": false,
+      "sha256": "05ee34d0dfe8c4adcd8ef099d77328e0cd802b5bb96d228c5ff900c5f33364ea"
+    },
+    "docs/assets/welcome/first-password.png": {
+      "executable": false,
+      "sha256": "7858f6c4d42bc9afb82c8394c23101b7afebe3d63e1bf9c5dcdc9a315aa15781"
+    },
+    "docs/assets/welcome/home-region.png": {
+      "executable": false,
+      "sha256": "497dd407526d3f2944ef2a136b2ca986df9c3a0df5dfe9e89f421b6612c8ab05"
+    },
+    "docs/assets/welcome/mfa-method.png": {
+      "executable": false,
+      "sha256": "c38ce4ef52ac4ce52f7d80c462b324370b45661fdaee4347a1acb9badee438b0"
+    },
+    "docs/assets/welcome/new-cloud-account.png": {
+      "executable": false,
+      "sha256": "b784bdea58b789da13140989da104bcb38f0c72208e3603482d56a02d5a36602"
+    },
+    "docs/assets/welcome/ready-email.png": {
+      "executable": false,
+      "sha256": "cb40ff6c107f39575bfda5d2da786980942d3bf638ac1f43dbab36ac8fd3c9e0"
+    },
+    "docs/assets/welcome/subscription-email.png": {
+      "executable": false,
+      "sha256": "d309825c2ea6199d6bd7762a018d040e1f5c3859901be93da042c498ab432d8a"
+    },
+    "docs/assets/welcome/tenancy-profile.png": {
+      "executable": false,
+      "sha256": "ab6ab34eefee2bdfa5bd3ab9846dc975fad4a84cbc71d4b1395a158de192b73e"
+    },
+    "docs/assets/welcome/user-invitation.png": {
+      "executable": false,
+      "sha256": "75ded573080119967ddae8e222b6391874aae75e580ce79cf9487c9db885df21"
     },
     "docs/assets/workflow-mobile.png": {
       "executable": false,

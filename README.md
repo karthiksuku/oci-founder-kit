@@ -21,11 +21,11 @@ It runs in your browser and asks for no credentials.
 
 **Already have a Next.js app?** Use Claude Code or Codex to test a customer action locally and estimate its OCI hosting cost. The included example lets you practice rolling back a running container. [Try the founder rehearsal preview](https://karthiksuku.github.io/oci-founder-kit/previews/founder-rehearsal-2b6f906a/)
 
-**Just received your OCI welcome email?** Start with the
-[new-account fast track](docs/NEW-OCI-ACCOUNT.md). The first-run inspector works
-before you have credentials or an environment, then helps prepare a local target
-and the administrator handoff for users, groups and scoped access.
-[See the OCI Console screens for these steps](https://karthiksuku.github.io/oci-founder-kit/console/).
+**Just received your OCI welcome email?** Follow the screens for your type of
+email, sign in, and find your tenancy and home region. [Open the illustrated welcome guide](https://karthiksuku.github.io/oci-founder-kit/welcome/) · [Read it on GitHub](docs/WELCOME-TO-OCI.md)
+
+When you’re ready to set up the project, the [new-account fast track](docs/NEW-OCI-ACCOUNT.md)
+helps Claude Code or Codex inspect it locally and prepare the administrator handoff.
 
 Already using Claude Code or Codex? Open your app's project folder and paste this:
 
@@ -121,6 +121,8 @@ Start with **“Use oci-kit onboard inspect to prepare my OCI account and projec
 Get local checks, the next missing decisions and a guided parent/group/access
 handoff, then prepare reviewed compartment and network plans.
 [New-account guide →](docs/NEW-OCI-ACCOUNT.md)
+
+For a particular control, look up API keys, network subnets, backend health or budget alerts in the [OCI Console walkthrough](https://karthiksuku.github.io/oci-founder-kit/console/).
 
 ### Build an app
 
