@@ -29,6 +29,7 @@ COUNTS = {"unknown", "high", "critical", "lower", "secrets", "misconfigs", "os_p
 MAX_REPORT = 96 * 1024**2
 MAX_EXTRACT_FILE = 256 * 1024**2
 SCAN_TIMEOUT = 300
+SCAN_SCHEMA = "oci-sre-scan/4"
 DAY = 86400
 
 
@@ -62,17 +63,18 @@ def lock_identity(path, content_sha256):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-def gate_status(report, *, image_digest, now, source_revision=None, selected_lock_sha256=None):
-    """Validate signed projection shape, policy and freshness; signature checked by caller."""
+def source_image_status(report, *, image_digest, now, source_revision=None, selected_lock_sha256=None):
+    """Evaluate the verified source and image only; Terraform findings still count as blockers."""
     if not isinstance(report, dict):
         return "unknown"
     count = report.get("counts")
-    scoped = report.get("schema") == "oci-sre-scan/3"
+    schema = report.get("schema")
+    scoped = schema == "oci-sre-scan/3" or (schema == SCAN_SCHEMA and "selected_lock_sha256" in report)
     if scoped and not re.fullmatch(r"[a-f0-9]{64}", str(report.get("selected_lock_sha256"))):
         return "unknown"
     if selected_lock_sha256 is not None and (not scoped or selected_lock_sha256 != report["selected_lock_sha256"]):
         return "unknown"
-    if (report.get("schema") not in {"oci-sre-scan/2", "oci-sre-scan/3"} or not DIGEST.fullmatch(str(image_digest))
+    if (schema not in {"oci-sre-scan/2", "oci-sre-scan/3", SCAN_SCHEMA} or not DIGEST.fullmatch(str(image_digest))
             or report.get("image_digest") != image_digest or not REV.fullmatch(str(report.get("source_revision")))
             or (source_revision is not None and report["source_revision"] != source_revision)
             or report.get("scanner_version") != VERSION or report.get("scanner_sha256") != BINARY
@@ -83,10 +85,26 @@ def gate_status(report, *, image_digest, now, source_revision=None, selected_loc
         return "unknown"
     if any(count[k] for k in ("critical", "high", "secrets", "misconfigs")) or report["os_eol"]:
         return "blocked"
+    if schema != SCAN_SCHEMA:
+        return "unknown"  # Historical counts did not distinguish applicable Terraform rules.
+    coverage = report.get("oci_terraform")
+    if (not isinstance(coverage, dict) or set(coverage) != {"provider", "status", "reported_checks"}
+            or coverage["provider"] != "oracle/oci" or coverage["status"] != "unverified"
+            or not bounded(coverage["reported_checks"]) or count["terraform_checks"] != 0):
+        return "unknown"
     if count["unknown"] or any(not count[k] for k in ("os_packages", "runtime_packages", "production_lock_packages",
-                                                       "terraform_checks", "dockerfile_checks")):
+                                                       "dockerfile_checks")):
         return "unknown"
     return "passed"
+
+
+def gate_status(report, *, image_digest, now, source_revision=None, selected_lock_sha256=None):
+    """Promotion also requires verified checks on the actual Oracle OCI resources."""
+    status = source_image_status(report, image_digest=image_digest, now=now,
+                                 source_revision=source_revision, selected_lock_sha256=selected_lock_sha256)
+    # The pinned scanner's only Oracle rule (OCI-0001) inspects OPC Compute
+    # Classic reservations. Neither foreign PASS rows nor OPC establish OCI coverage.
+    return "unknown" if status == "passed" else status
 
 
 def registry_status(report, *, image_digest, now):
@@ -242,6 +260,7 @@ def projection(source, image, development, db, sbom, *, source_revision, image_d
     count = dict.fromkeys(COUNTS, 0)
     direct, shipped = set(), set()
     selected_source_rows = 0
+    reported_terraform = 0
     for doc, image_scan in [(source, False), (image, True), (development, False)]:
         if (doc.get("SchemaVersion") != 2 or doc.get("Trivy", {}).get("Version") != VERSION
                 or not isinstance(doc.get("Results"), list)):
@@ -279,8 +298,10 @@ def projection(source, image, development, db, sbom, *, source_revision, image_d
             count["secrets"] += len(row.get("Secrets", []))
             if row.get("Class") == "config":
                 checks = row.get("Misconfigurations", [])
-                if not image_scan and row.get("Type") in ("terraform", "dockerfile"):
-                    count[row["Type"] + "_checks"] += len(checks)
+                if not image_scan and row.get("Type") == "terraform":
+                    reported_terraform += len(checks)
+                if not image_scan and row.get("Type") == "dockerfile":
+                    count["dockerfile_checks"] += len(checks)
                 for item in checks:
                     if item["Status"] == "FAIL":
                         count["misconfigs"] += 1
@@ -295,9 +316,10 @@ def projection(source, image, development, db, sbom, *, source_revision, image_d
             or sbom.get("spdxVersion") not in ("SPDX-2.2", "SPDX-2.3")
             or db.get("Version") != VERSION):
         raise ValueError("UNSUPPORTED_INVENTORY")
-    scope = ({"schema": "oci-sre-scan/3", "selected_lock_sha256": selected_lock[1]} if selected_lock is not None
-             else {"schema": "oci-sre-scan/2"})
-    return {**scope, "source_revision": source_revision, "image_digest": image_digest,
+    scope = {"selected_lock_sha256": selected_lock[1]} if selected_lock is not None else {}
+    return {"schema": SCAN_SCHEMA, **scope,
+            "oci_terraform": {"provider": "oracle/oci", "status": "unverified", "reported_checks": reported_terraform},
+            "source_revision": source_revision, "image_digest": image_digest,
             "scanner_version": VERSION, "scanner_sha256": BINARY, "observed_at": now,
             "database_schema": db["VulnerabilityDB"]["Version"],
             "database_updated_at": moment(db["VulnerabilityDB"]["UpdatedAt"]), "sbom_digest": sbom_digest,
@@ -467,7 +489,11 @@ def main(argv=None):
                     report.update(digest_verified=False, reason="currently-deployed-image-unverified")
         with (out / "summary.json").open("x") as stream:
             json.dump(report, stream, allow_nan=False, sort_keys=True)
-        print(json.dumps({"status": status, "summary": "summary.json", "uploaded": False}))
+        result = {"status": status, "summary": "summary.json", "uploaded": False}
+        if args.command == "scan":
+            result.update(source_image_status=source_image_status(report, image_digest=args.image_digest, now=int(time.time())),
+                          oci_terraform=report["oci_terraform"])
+        print(json.dumps(result))
         return 0 if status == "passed" else 1 if status == "blocked" else 2
     except (Exception, KeyboardInterrupt):
         # Do not print inherited tool failures, broken file paths, API responses or findings.

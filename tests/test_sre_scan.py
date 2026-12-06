@@ -51,14 +51,14 @@ class Scan(unittest.TestCase):
         runtime.update(Name="next", Version="1", FilePath="srv/node_modules/next/package.json")
         def read():
             projection = report(source, image, dev, selected_lock=scope)
-            return scan.gate_status(projection, now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1])
+            return scan.source_image_status(projection, now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1])
         self.assertEqual(read(), "unknown")  # Only a sibling's dependency shipped.
         runtime["Version"] = "2"
         self.assertEqual(read(), "passed")
         value = report(source, image, dev, selected_lock=scope)
-        self.assertEqual(scan.gate_status(value, now=NOW, image_digest=DIGEST,
+        self.assertEqual(scan.source_image_status(value, now=NOW, image_digest=DIGEST,
                         selected_lock_sha256=scan.lock_identity(sibling["Target"], "0"*64)), "unknown")
-        self.assertEqual(scan.gate_status(report(), now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1]), "unknown")
+        self.assertEqual(scan.source_image_status(report(), now=NOW, image_digest=DIGEST, selected_lock_sha256=scope[1]), "unknown")
         selected["Vulnerabilities"] = [{"Severity":"HIGH"}]
         self.assertEqual(read(), "blocked")
         selected["Vulnerabilities"] = []
@@ -69,11 +69,48 @@ class Scan(unittest.TestCase):
 
     def test_candidate_identity_and_database_freshness(self):
         clean = report()
-        self.assertEqual(scan.gate_status(clean, image_digest=DIGEST, source_revision=REV, now=NOW), "passed")
+        self.assertEqual(scan.source_image_status(clean, image_digest=DIGEST, source_revision=REV, now=NOW), "passed")
         for altered in ({"image_digest": CONFIG}, {"scanner_sha256": "0" * 64},
                         {"source_revision": "b" * 40}, {"database_updated_at": NOW - 86401},
                         {"observed_at": NOW + 1}, {"database_schema": 1}):
-            self.assertEqual(scan.gate_status(dict(clean, **altered), image_digest=DIGEST, source_revision=REV, now=NOW), "unknown")
+            self.assertEqual(scan.source_image_status(dict(clean, **altered), image_digest=DIGEST, source_revision=REV, now=NOW), "unknown")
+
+    def test_provider_applicability_and_legacy_reports_cannot_promote(self):
+        src, img, dev = observed()
+        terraform = src["Results"][1]
+        terraform["Misconfigurations"] = [
+            {"ID": rule, "Namespace": namespace, "Status": "PASS", "CauseMetadata": {"Provider": provider}}
+            for rule, namespace, provider, quantity in (
+                ("AWS-0019", "builtin.aws.config.aws0019", "AWS", 15),
+                ("AZU-0012", "builtin.azure.compute.azu0012", "Azure", 12),
+                ("GCP-0036", "builtin.google.compute.google0036", "Google", 24))
+            for _ in range(quantity)]
+        value = report(src, img, dev)
+        self.assertEqual(value["counts"]["terraform_checks"], 0)
+        self.assertEqual(value["oci_terraform"]["reported_checks"], 51)
+        self.assertEqual(scan.source_image_status(value, image_digest=DIGEST, source_revision=REV, now=NOW), "passed")
+        self.assertEqual(scan.source_image_status(value, image_digest=CONFIG, now=NOW), "unknown")
+        self.assertEqual(scan.source_image_status(value, image_digest=DIGEST, source_revision="b"*40, now=NOW), "unknown")
+        self.assertEqual(scan.gate_status(value, image_digest=DIGEST, now=NOW), "unknown")
+        for extra in ({"ID":"OCI-0001", "Status":"PASS", "Namespace":"builtin.oracle.compute.oracle0001"},
+                      {"ID":"OCI-9999", "Status":"PASS", "CauseMetadata":{"Provider":"Oracle"}}):
+            terraform["Misconfigurations"].append(extra)
+        self.assertEqual(report(src, img, dev)["counts"]["terraform_checks"], 0)
+        for schema in ("oci-sre-scan/2", "oci-sre-scan/3"):
+            historic = dict(value, schema=schema, selected_lock_sha256="a"*64)
+            historic.pop("oci_terraform")
+            historic["counts"] = dict(value["counts"], terraform_checks=51)
+            self.assertEqual(scan.gate_status(historic, image_digest=DIGEST, now=NOW), "unknown")
+            historic["counts"]["critical"] = 1
+            self.assertEqual(scan.gate_status(historic, image_digest=DIGEST, now=NOW), "blocked")
+        forged = dict(value, counts=dict(value["counts"], terraform_checks=51),
+                      oci_terraform=dict(value["oci_terraform"], status="passed"))
+        self.assertEqual(scan.gate_status(forged, image_digest=DIGEST, now=NOW), "unknown")
+        absent = dict(value)
+        absent.pop("oci_terraform")
+        self.assertEqual(scan.gate_status(absent, image_digest=DIGEST, now=NOW), "unknown")
+        terraform["Misconfigurations"][0]["Status"] = "FAIL"
+        self.assertEqual(scan.gate_status(report(src, img, dev), image_digest=DIGEST, now=NOW), "blocked")
 
     def test_dev_is_distinct_from_runtime_and_private_payload_is_not_projected(self):
         src, img, dev = observed()
