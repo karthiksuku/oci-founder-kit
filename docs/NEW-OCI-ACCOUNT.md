@@ -5,6 +5,9 @@ environment. Claude Code or Codex can inspect the project, prepare the local kit
 and work through missing prerequisites. Account activation, security verification
 and access decisions stay with you and your authorized administrator.
 
+**Have the welcome email open?** Follow the screenshots for your email, complete
+first sign-in, and confirm the tenancy name and home region. [Illustrated welcome guide](WELCOME-TO-OCI.md)
+
 This is a development preview. Local preparation is not a cloud deployment,
 permission grant or Well-Architected certification. The
 [capability registry](CAPABILITIES.md) records the current evidence scope.

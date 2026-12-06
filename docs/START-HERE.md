@@ -124,6 +124,9 @@ approval decisions.
 
 ## OCI credentials and initial setup
 
+For your first sign-in, follow the instructions that match your Oracle Cloud email
+and learn where to find your tenancy. [Welcome email to tenancy, with screenshots](WELCOME-TO-OCI.md)
+
 For a new account or a project without a named environment, use the
 [new-account fast track](NEW-OCI-ACCOUNT.md). Start from a reviewed kit checkout:
 

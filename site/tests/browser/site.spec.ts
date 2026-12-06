@@ -17,7 +17,7 @@ test('guide search filters local registry cards without persisting the query', a
 
 test('new account entry starts with local inspection and a useful administrator handoff', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'New OCI account? Start here' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Set up OCI' }).click();
   await expect(page.locator('input[name="task"][value="setup"]')).toBeChecked();
   await expect(page.locator('input[name="project"][value="existing"]')).toBeChecked();
   await expect(page.locator('#generated-prompt')).toHaveValue(/onboard inspect/);
@@ -373,4 +373,40 @@ test('the Console guide opens each reviewed screen at full size on mobile', asyn
     expect(await img.getAttribute('alt')).toBeTruthy();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the welcome guide routes readers from their email and opens its original screenshots', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const welcome = page.getByRole('link', { name: 'Got your OCI welcome email? Start here' });
+  await expect(welcome).toBeVisible();
+  await expect(welcome).toHaveAttribute('href', '/oci-founder-kit/welcome/');
+  await page.getByLabel('Find a guide').fill('home region');
+  await page.locator('.guide-card:visible').filter({ hasText: 'New OCI account' }).click();
+  const article = page.locator('article');
+  await expect(article.getByRole('heading', { level: 1 })).toContainText('welcome email');
+
+  const routes = [
+    ['My email asks me to add a subscription', 'Activate a subscription'],
+    ['My email asks me to activate my profile', 'Activate your user profile'],
+    ['My email says the cloud account is ready', 'Sign in to the ready account'],
+  ];
+  for (const [label, heading] of routes) {
+    await article.getByRole('link', { name: label }).click();
+    const fragment = new URL(page.url()).hash;
+    await expect(page.locator(fragment)).toHaveText(heading);
+  }
+  const images = article.getByRole('img');
+  await expect(images).toHaveCount(10);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(element => (element as HTMLImageElement).decode());
+    const src = await image.getAttribute('src');
+    const link = image.locator('..');
+    await expect(link).toHaveAttribute('href', src!);
+    await expect(image).toHaveAttribute('alt', /\S/);
+  }
+  await article.getByRole('link').filter({ has: page.locator('img[alt^="New Cloud Account"]') }).click();
+  await expect(page).toHaveURL(/\/oci-founder-kit\/_astro\/new-cloud-account\..+\.png$/);
+  expect(await page.locator('img').evaluate(element => (element as HTMLImageElement).naturalWidth)).toBe(626);
 });

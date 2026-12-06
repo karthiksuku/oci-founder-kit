@@ -95,6 +95,7 @@ const screens = [
     <main class="shell">
       <h1>OCI Console walkthrough</h1>
       <p class="intro">Find the screen for the step you’re on. Each example comes from Oracle’s public guides. Names, regions and menu layouts can differ in your account.</p>
+      <p><a href={`${base}welcome/`}>Just received your welcome email? Follow the illustrated tenancy setup guide →</a></p>
       <div class="layout">
         <nav aria-label="Console screenshots">
           <ul>{screens.map(screen => <li><a href={`#${screen.id}`}>{screen.title}</a></li>)}</ul>
