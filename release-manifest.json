@@ -38,7 +38,7 @@
     },
     "README.md": {
       "executable": false,
-      "sha256": "54511096e06f6e97bb6d722701e0739361bb56e923d828cef6aaf098d39b0788"
+      "sha256": "02188b30f743c2c84fc66f852ac8bd829467db13379766940ab3c7a6108ec02f"
     },
     "SECURITY.md": {
       "executable": false,
@@ -506,7 +506,7 @@
     },
     "blueprints/workload-foundation/README.md": {
       "executable": false,
-      "sha256": "8e1d13d7587c7bfd8741033d319dbbe02145625d5d1b81fc8e232f911b5114f6"
+      "sha256": "6958b15ed954e0a66bd2d43b2b4068a189398a68613dddb5834e0f3fc077456b"
     },
     "blueprints/workload-foundation/compartments/.gitignore": {
       "executable": false,
@@ -634,7 +634,7 @@
     },
     "docs/NEW-OCI-ACCOUNT.md": {
       "executable": false,
-      "sha256": "0cb34cdd26e94cbbf3149c28a01e0d31a7e5267a7486a6936a9987cd00c84b0b"
+      "sha256": "a2ac228897d4110a65d97dfd538d782b5752b664f318a4dca1a10c2d93b7ee55"
     },
     "docs/ONBOARDING-RESEARCH.md": {
       "executable": false,
@@ -642,7 +642,7 @@
     },
     "docs/OPERATIONS.md": {
       "executable": false,
-      "sha256": "b01fbded408f00d88846a7e65bd809c6acf8240367871bd522b710bcf7956086"
+      "sha256": "aef40505d1fd2cb89638505204263fd0b8affce8b620ffb2446ed3f41060ff7b"
     },
     "docs/PLAYBOOK.md": {
       "executable": false,
@@ -738,7 +738,47 @@
     },
     "docs/assets/README.md": {
       "executable": false,
-      "sha256": "a042c9b1667f1dfe2154eaa586b7d6e6ea493c4a726b9ec0cb2698b63bee5689"
+      "sha256": "ce25f10414079811229e484c9ff7a36a58e69341696a3f1b1ce2d53d5b64087d"
+    },
+    "docs/assets/console/README.md": {
+      "executable": false,
+      "sha256": "ed8b36eb7ff4f380aecb0af787d3d3075b5d487448e3906d794b11c7e45ffc13"
+    },
+    "docs/assets/console/UPL.txt": {
+      "executable": false,
+      "sha256": "bbb9aaa6014c5131b6e72ef9c168b9ccf7e5ccd615c90a9100e23c2a7740f04f"
+    },
+    "docs/assets/console/api-keys.png": {
+      "executable": false,
+      "sha256": "3c43aa44ccd5b1a4eed747e712b47ea7ff43124942f5833e9374919e824179d1"
+    },
+    "docs/assets/console/budget-alert-rules.png": {
+      "executable": false,
+      "sha256": "fb9662e01e1bab9d30159a5c63f1ecb83a9835d1f1af3e84f165b13e6fc3c5ea"
+    },
+    "docs/assets/console/compartments.png": {
+      "executable": false,
+      "sha256": "777e10b821a88ef98d13bf7bdfc75c11bd4314e6f43b586ea5cf817657537875"
+    },
+    "docs/assets/console/group-membership.png": {
+      "executable": false,
+      "sha256": "a839035ad8d0fe2e8fede9936e6e2cda1de10fa69beb8068d9b22b2107c78e9c"
+    },
+    "docs/assets/console/load-balancer-health.png": {
+      "executable": false,
+      "sha256": "2deeeb4b62c1e313869293b2e97ae144250cd8109f63ff4d16e4d0168e7829af"
+    },
+    "docs/assets/console/policy-scope.png": {
+      "executable": false,
+      "sha256": "708e5afdece042864c2fbf291ff6819903de783da15c8923d746b967ec4eea3f"
+    },
+    "docs/assets/console/sign-in.png": {
+      "executable": false,
+      "sha256": "b9be9ec870838dd71f9d07b0871de6092c76da5ded6221dbc0e582b6d4ee8778"
+    },
+    "docs/assets/console/vcn-subnets.png": {
+      "executable": false,
+      "sha256": "4fc312864047aeb26d74bf48c22fdf9cae8812e5e435560c1669bdcd71967d56"
     },
     "docs/assets/getting-started.mmd": {
       "executable": false,
@@ -1362,7 +1402,7 @@
     },
     "skills/oci-ready/references/credentials.md": {
       "executable": false,
-      "sha256": "14c22994a6d707984839d16fd202f7f8487b3242cd65b293df30fc8af05f954c"
+      "sha256": "b61e5110011fce299c5aca9f9da72322fb2f3a6f56dfe89cbde59f3e097c8cca"
     },
     "skills/oci-ready/references/troubleshooting.md": {
       "executable": false,

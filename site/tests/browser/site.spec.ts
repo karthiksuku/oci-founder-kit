@@ -334,9 +334,12 @@ test('compact mobile handoff puts copy before the expandable full prompt', async
   await expect(page.locator('#prompt-summary')).toContainText('working local version');
   const copy = page.getByRole('button', { name: 'Copy prompt', exact: true });
   const fullPrompt = page.locator('#prompt-details summary');
-  const copyBox = await copy.boundingBox();
-  const promptBox = await fullPrompt.boundingBox();
-  expect(copyBox!.y).toBeLessThan(promptBox!.y);
+  // The fragment scrolls smoothly. Read both positions in the same frame.
+  const positions = await page.evaluate(() => ({
+    copy: document.querySelector('#copy-prompt')!.getBoundingClientRect().top,
+    summary: document.querySelector('#prompt-details summary')!.getBoundingClientRect().top,
+  }));
+  expect(positions.copy).toBeLessThan(positions.summary);
   await copy.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#copy-next')).toBeVisible();
@@ -345,4 +348,29 @@ test('compact mobile handoff puts copy before the expandable full prompt', async
   await fullPrompt.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#generated-prompt')).toBeVisible();
+});
+
+test('the Console guide opens each reviewed screen at full size on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.getByLabel('Find a guide').fill('Console walkthrough');
+  await page.getByRole('link', { name: /OCI Console walkthrough/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('OCI Console walkthrough');
+
+  const sections = page.locator('#screens > section');
+  await expect(sections).toHaveCount(8);
+  for (const section of await sections.all()) {
+    const heading = await section.getByRole('heading').innerText();
+    await page.getByRole('navigation', { name: 'Console screenshots' }).getByRole('link', { name: heading }).click();
+    const img = section.getByRole('img');
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(node => (node as HTMLImageElement).decode());
+    const link = section.getByRole('link', { name: /View full size:/ });
+    const src = await img.getAttribute('src');
+    await expect(link).toHaveAttribute('href', src!);
+    const response = await page.request.get(src!);
+    expect(response.headers()['content-type']).toMatch(/image\/png/);
+    expect(await img.getAttribute('alt')).toBeTruthy();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

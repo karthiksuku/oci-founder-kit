@@ -1,7 +1,7 @@
 # GitHub landing-page visuals
 
-Created 13 November 2026 for OCI Founder Kit. Assets are distributed with the
-repository's UPL-1.0 license; no official Oracle logo or proprietary icon set is bundled.
+Created 13 November 2026 for OCI Founder Kit. The landing-page artwork below uses the repository's UPL-1.0 license.
+The [Console screenshots](console/README.md) have separate upstream notices.
 
 - `hero.svg` and `hero-mobile.svg`: original vector artwork for the repository.
 - `workflow.png` and `workflow-mobile.png`: permanent PNG exports from an

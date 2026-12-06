@@ -1,0 +1,144 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import { repository } from '../lib/prompt';
+import signIn from '../../../docs/assets/console/sign-in.png';
+import groups from '../../../docs/assets/console/group-membership.png';
+import compartments from '../../../docs/assets/console/compartments.png';
+import policies from '../../../docs/assets/console/policy-scope.png';
+import keys from '../../../docs/assets/console/api-keys.png';
+import subnets from '../../../docs/assets/console/vcn-subnets.png';
+import health from '../../../docs/assets/console/load-balancer-health.png';
+import budget from '../../../docs/assets/console/budget-alert-rules.png';
+import license from '../../../docs/assets/console/UPL.txt?url&no-inline';
+
+const base = import.meta.env.BASE_URL;
+const doc = (path: string) => `${repository}/blob/main/${path}`;
+const screens = [
+  {
+    id: 'sign-in', title: 'Choose your sign-in domain', image: signIn,
+    path: 'Oracle Cloud sign-in → Identity domain',
+    alt: 'Oracle sign-in with an identity domain selector above the Next button.',
+    instruction: 'Use the account name from your welcome email. If Oracle offers several domains, select the one that holds your user account. Complete sign-in and MFA in your own browser.',
+    link: 'docs/NEW-OCI-ACCOUNT.md#authenticate-without-sharing-credentials', action: 'Continue with browser authentication',
+  },
+  {
+    id: 'group-membership', title: 'Find the developer group', image: groups,
+    path: 'Identity & Security → Domains → Your domain → Users',
+    alt: 'Assign user to group with the example developer group selected and Administrators unchecked.',
+    instruction: 'Your administrator opens the intended user, then Groups → Assign user to groups. Confirm the exact group before approving a membership change. The example selects a developer group and leaves Administrators unchecked.',
+    link: 'docs/NEW-OCI-ACCOUNT.md#administrator-handoff-for-an-empty-tenancy', action: 'Prepare the administrator handoff',
+  },
+  {
+    id: 'compartments', title: 'Find the parent compartment', image: compartments,
+    path: 'Identity & Security → Compartments',
+    alt: 'Compartments list with Create Compartment above the search results.',
+    instruction: 'Open the intended parent and check its place in the hierarchy. Reuse an approved non-root parent for the workload. If it is missing, your administrator reviews its name and placement before creating it.',
+    link: 'blueprints/workload-foundation/README.md', action: 'Review the workload foundation',
+  },
+  {
+    id: 'policy-scope', title: 'Check where a policy is attached', image: policies,
+    path: 'Identity & Security → Policies → Compartment filter',
+    alt: 'Policies list filtered to the example Demo compartment with no items displayed.',
+    instruction: 'Set the filter to the compartment under review. An empty list can still inherit grants from a parent. Have the administrator check the attachment, statements and inherited access before approving a policy change.',
+    link: 'blueprints/workload-access/README.md', action: 'Review scoped operator roles',
+  },
+  {
+    id: 'api-keys', title: 'Find API keys when your profile needs one', image: keys,
+    path: 'Profile → User settings → Token and keys',
+    alt: 'Empty API keys list with Add API key highlighted in the Resources layout.',
+    instruction: 'Skip this screen when using a temporary browser session. For an approved API-key profile, use Add API key to register the public half of your local pair. Some layouts show API keys under Resources. Keep the private key on your machine.',
+    link: 'skills/oci-ready/references/credentials.md#local-setup', action: 'Follow the credential setup',
+  },
+  {
+    id: 'vcn-subnets', title: 'Distinguish the public and private subnets', image: subnets,
+    path: 'Networking → Virtual cloud networks → Your VCN → Subnets',
+    alt: 'Subnets tab of a VCN showing a public subnet, its state and its IPv4 CIDR.',
+    instruction: 'Choose the workload region and compartment. Read the access and CIDR for each subnet. This lab shows a public subnet. The kit expects a public load-balancer subnet and a private application subnet. Compare both with the reviewed plan.',
+    link: 'blueprints/workload-foundation/README.md', action: 'Inspect the network foundation',
+  },
+  {
+    id: 'load-balancer-health', title: 'Check the backend set after deployment', image: health,
+    path: 'Networking → Load balancers → Your load balancer → Backend sets',
+    alt: 'Backend sets table with two backends and an OK health indicator in the rightmost column.',
+    instruction: 'Read the Health column for the intended backend set. Open the set to inspect individual backends if the status changes. Follow up with a real HTTPS request and the user action you deployed.',
+    link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Verify your running application',
+  },
+  {
+    id: 'budget-alert-rules', title: 'Read the budget alert threshold', image: budget,
+    path: 'Billing & Cost Management → Budgets → Your budget → Budget alert rules',
+    alt: 'Budget Alert Rules table with an example threshold of 75 percent of actual spend.',
+    instruction: 'Check the budget scope, threshold and whether the metric is actual or forecast spend. The 75% value belongs to the workshop example. Alerts notify recipients while resources can continue accruing charges.',
+    link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Compare alerts with reported usage',
+  },
+];
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Follow real Oracle Cloud Console screens for sign-in, groups, compartments, access, networking, health and budget alerts." />
+    <link rel="canonical" href={Astro.url.href} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <title>OCI Console walkthrough · OCI Founder Kit</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('oci-founder-theme');
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#screens">Skip to screenshots</a>
+    <header class="shell top"><a class="wordmark" href={base}>OCI <strong>Founder Kit</strong></a><a href={`${base}#start`}>Back to setup →</a></header>
+    <main class="shell">
+      <h1>OCI Console walkthrough</h1>
+      <p class="intro">Find the screen for the step you’re on. Each example comes from Oracle’s public guides. Names, regions and menu layouts can differ in your account.</p>
+      <div class="layout">
+        <nav aria-label="Console screenshots">
+          <ul>{screens.map(screen => <li><a href={`#${screen.id}`}>{screen.title}</a></li>)}</ul>
+        </nav>
+        <div id="screens">
+          {screens.map((screen, i) => (
+            <section id={screen.id} aria-labelledby={`${screen.id}-title`}>
+              <h2 id={`${screen.id}-title`}>{screen.title}</h2>
+              <p class="path">{screen.path}</p>
+              <p>{screen.instruction}</p>
+              <figure>
+                <a href={screen.image.src} aria-label={`View full size: ${screen.title}`}>
+                  <img src={screen.image.src} width={screen.image.width} height={screen.image.height} alt={screen.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+                  <span>View full size</span>
+                </a>
+              </figure>
+              <a href={doc(screen.link)}>{screen.action} →</a>
+            </section>
+          ))}
+        </div>
+      </div>
+    </main>
+    <footer class="shell">Screenshots © Oracle and/or its affiliates. Guidance by OCI Founder Kit.
+      <a href={doc('docs/assets/console/README.md')}>Image sources and notices</a> · <a href={license}>LiveLabs license</a>
+    </footer>
+  </body>
+</html>
+<style>
+  .top { display: flex; justify-content: space-between; align-items: center; min-height: 72px; border-bottom: 1px solid var(--line); }
+  main { padding-block: 56px 36px; }
+  h1 { max-width: 16ch; font-size: clamp(2.6rem, 6vw, 4.75rem); margin-bottom: 16px; }
+  .intro { max-width: 64ch; color: var(--muted); margin-bottom: 36px; }
+  .layout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 3fr); gap: clamp(32px, 6vw, 84px); align-items: start; }
+  nav { position: sticky; top: 24px; }
+  nav ul { list-style: none; padding: 0; }
+  nav a { display: block; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  section { padding-block: 30px; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+  .path { color: var(--accent); margin: 10px 0; font-size: .94rem; }
+  figure { margin: 20px 0 14px; }
+  figure img { display: block; max-width: 100%; height: auto; }
+  figure > a { display: block; width: fit-content; max-width: 100%; }
+  figure span { display: inline-block; margin-top: 8px; font-size: .875rem; text-decoration: underline; }
+  main a, footer a, .top > a:last-child { text-decoration: underline; text-underline-offset: .2em; }
+  footer { padding-block: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; line-height: 1.8; }
+  @media (max-width: 760px) { .layout { display: block; } nav { position: static; margin-bottom: 28px; } main { padding-block: 32px; } }
+</style>

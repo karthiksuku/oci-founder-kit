@@ -123,6 +123,12 @@ Raw logs and arbitrary service error messages are not collected or exported.
 Read the [Container Instance metric contract](https://docs.oracle.com/en-us/iaas/Content/container-instances/container-instance-metrics.htm)
 and the [resource health API](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/lb/load-balancer-health/get.html).
 
+In the Console, open the selected load balancer and its **Backend sets**.
+Check the **Health** column. If a set reports a problem, open it to inspect
+individual backends and recheck the app's HTTPS endpoint.
+
+![Load balancer backend sets table showing OK in the Health column for the example set.](assets/console/load-balancer-health.png)
+
 Observation is bounded to 20 client requests, 120 seconds overall and the existing
 bounded client-output limit. Each request checks temporary-session consistency;
 expiry, refresh or identity change requires a fresh observation. The live mode
@@ -140,6 +146,13 @@ can lag and is not the final invoice. This does not discover every retained or
 shared billable resource: keep the separate inventory and migration overlap
 estimate. The [Usage API contract](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/usage-api/usage-summary/request-summarized-usages.html)
 is distinct from pricing estimates and budget alerts.
+
+To review notifications, open the intended budget and select **Budget Alert
+Rules**. Check the recipients, threshold and whether the rule uses actual or
+forecast spending. An alert notifies its recipients while resources continue
+to accrue charges.
+
+![Budget Alert Rules showing an Actual Spend rule with a threshold of 75 percent.](assets/console/budget-alert-rules.png)
 
 Use [release records](RELEASE-LIFECYCLE.md) to connect a tested image, source
 fingerprint, deployment receipt and observed target. Prepare rollback to the

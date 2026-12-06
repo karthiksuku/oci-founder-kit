@@ -26,7 +26,9 @@ test('built static assets use the configured Pages base and carry the font licen
     const url = match[1];
     if (url.startsWith('http')) continue;
     assert.ok(url.startsWith('/oci-founder-kit/'), `Unexpected asset base: ${url}`);
-    const local = url.slice('/oci-founder-kit/'.length);
+    const pathname = url.split('#')[0];
+    const relative = pathname.slice('/oci-founder-kit/'.length);
+    const local = pathname.endsWith('/') ? path.join(relative, 'index.html') : relative;
     assert.ok(fs.statSync(path.join(site, 'dist', local)).isFile(), `Missing built asset: ${local}`);
   }
   const license = fs.readFileSync(path.join(site, 'dist/licenses/manrope-OFL.txt'), 'utf8');
