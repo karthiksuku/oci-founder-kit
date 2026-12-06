@@ -634,7 +634,7 @@
     },
     "docs/NEW-OCI-ACCOUNT.md": {
       "executable": false,
-      "sha256": "d1346ccc60ed6a1a6f3169b05b1427e54fc5d025e32aaa3e0abc7e1a2ffd1457"
+      "sha256": "3655d8e64b9eccbc01b2347597fe0f06045404592faf9a1cfc315be697a7f03d"
     },
     "docs/ONBOARDING-RESEARCH.md": {
       "executable": false,
@@ -730,7 +730,7 @@
     },
     "docs/WELCOME-TO-OCI.md": {
       "executable": false,
-      "sha256": "142552387f6db8127d7467ed55f755696b86d6b77e6ebc4d140410981bbfb61f"
+      "sha256": "8688aa0ecd2a9f8584c3533d4eefa1103248ec6c7ca795752ab0c63278f97762"
     },
     "docs/WELL-ARCHITECTED-REPORT.md": {
       "executable": false,
@@ -746,7 +746,7 @@
     },
     "docs/assets/console/README.md": {
       "executable": false,
-      "sha256": "ed8b36eb7ff4f380aecb0af787d3d3075b5d487448e3906d794b11c7e45ffc13"
+      "sha256": "cf998c9704e426279cbd43a528b6a76c9fc5b26e325aa564f17bc84512b26359"
     },
     "docs/assets/console/UPL.txt": {
       "executable": false,
@@ -763,6 +763,14 @@
     "docs/assets/console/compartments.png": {
       "executable": false,
       "sha256": "777e10b821a88ef98d13bf7bdfc75c11bd4314e6f43b586ea5cf817657537875"
+    },
+    "docs/assets/console/domain-groups.png": {
+      "executable": false,
+      "sha256": "23f87e453c8859060994378004d807ea1ef29635b7c6dd6a1ab04d462d582ffa"
+    },
+    "docs/assets/console/domain-users.png": {
+      "executable": false,
+      "sha256": "58986c8a64c8e5fbbf992bfa3b6372ca3297bd67646cf49606427b310f1830a4"
     },
     "docs/assets/console/group-membership.png": {
       "executable": false,

@@ -14,7 +14,7 @@ If your order email offers **Create new cloud account** and **Add to existing cl
 
 [![Oracle order email with buttons to add the subscription to an existing cloud account or create a new one.](./assets/welcome/subscription-email.png)](./assets/welcome/subscription-email.png)
 
-**If your organization already has the intended tenancy**, have its authorized cloud account administrator open **Add to existing cloud account**, sign in, and check the tenancy name and subscription details on the confirmation page. Adding the subscription to that tenancy is irreversible. After Oracle confirms it is ready, [sign in](#sign-in-to-the-ready-account).
+**If your organization already has the intended tenancy**, have its authorized cloud account administrator open **Add to existing cloud account** and sign in. On **Add subscription**, compare the tenancy name, subscription ID and product SKU with the order. If they match, select **Add subscription**. On **Confirmation**, enter the exact tenancy name. Selecting **Confirm** permanently attaches the subscription to that tenancy. Wait for Oracle’s ready email, then [sign in](#sign-in-to-the-ready-account). [See Oracle’s example of the Add subscription and Confirmation screens](https://www.oracle.com/customer-hub/construction-engineering/prepare-for-activation/#stepId2)
 
 **If the order owner needs a new tenancy**, open **Create new cloud account**. Enter the first administrator’s details, choose the tenancy name, and review the **Home Region** before submitting. Oracle creates the tenancy with this account. Its home region is permanent after provisioning. Choose it together with the person responsible for where your account and identity resources reside. [Oracle’s home-region guidance](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingregions.htm)
 
@@ -68,7 +68,11 @@ Ask your administrator to identify the developer group and the **non-root parent
 
 [![Create Compartment form with Name, Description and Parent Compartment highlighted.](./assets/welcome/compartment-parent.png)](./assets/welcome/compartment-parent.png)
 
-In **Identity & Security → Domains**, your administrator opens the intended domain, finds your user and checks **Groups**. Confirm that this scoped developer group has a policy allowing it to inspect the intended compartment. [See the group membership screen](https://karthiksuku.github.io/oci-founder-kit/console/#group-membership)
+In **Identity & Security → Domains**, have your administrator open the intended domain. Use these three screens to check access in order.
+
+1. [Find your user](https://karthiksuku.github.io/oci-founder-kit/console/#domain-users) and confirm the account that will sign in.
+2. [Find the project’s developer group](https://karthiksuku.github.io/oci-founder-kit/console/#domain-groups) and confirm its policy allows members to inspect the intended compartment.
+3. [Check your group membership](https://karthiksuku.github.io/oci-founder-kit/console/#group-membership) and review any assignment before saving.
 
 Sign in as that developer and check the compartment is visible. If access is denied, record the operation and selected scope privately for the administrator to review. [Kit administrator handoff](https://github.com/karthiksuku/oci-founder-kit/blob/main/docs/NEW-OCI-ACCOUNT.md#administrator-handoff-for-an-empty-tenancy)
 

@@ -180,16 +180,29 @@ to prepare workload resources; the agent does not automate these Console writes.
    home region and workload region privately. Keep normal administrator recovery
    access. The tenancy home region and workload region may differ; the kit's
    compartment and IAM policy plans use the home region.
-2. **Establish human access.** In the chosen identity domain, reuse or create the
-   intended developer group and enroll only the selected people. Review user
-   creation and each membership change separately. Human groups are different
-   from runtime dynamic groups. Follow Oracle's [group guide](https://docs.oracle.com/en-us/iaas/Content/Identity/groups/create-groups.htm)
-   and [user-creation guide](https://docs.oracle.com/en-us/iaas/Content/Identity/users/create-user-accounts.htm).
+2. **Establish human access.** A domain administrator or delegated **User administrator**
+   opens **Identity & Security → Domains** and selects the project’s identity domain.
+   When an external identity provider manages users or groups, ask its administrator
+   to make the change there and verify the group mapping in OCI. [Oracle’s domain administrator roles](https://docs.oracle.com/en-us/iaas/Content/Identity/roles/understand-administrator-roles.htm)
+
+   In **User management → Users**, search for the developer first. For a new
+   domain-managed user, select **Create** and review the username and contact
+   email before saving. Some Console layouts list **Users** in the domain sidebar. [Oracle’s user-creation guide](https://docs.oracle.com/en-us/iaas/Content/Identity/users/create-user-accounts.htm)
+
+   ![Users screen in the identity domain with User management and Create highlighted.](assets/console/domain-users.png)
+
+   In **User management → Groups** (or **Groups** in the sidebar), search for the
+   approved project group. If the domain manages it and it is missing, select
+   **Create group**, enter its agreed name and description, then review and save.
+   Keep human group membership separate from runtime dynamic groups. [Oracle’s group guide](https://docs.oracle.com/en-us/iaas/Content/Identity/groups/create-groups.htm)
+
+   ![Groups screen in the identity domain with Search and Create group above the table.](assets/console/domain-groups.png)
 
    ![Assign user to group with the example developer group selected and Administrators unchecked.](assets/console/group-membership.png)
 
-   In **Assign user to group**, confirm the reviewed group before selecting
-   **Assign user**. The workshop uses **oci-group**.
+   For an existing user, open their details and select **Groups → Assign user to groups**.
+   Confirm the reviewed group before selecting **Assign user**. The workshop uses
+   **oci-group**. The group’s OCI policies determine which resources the developer can use. [Oracle’s membership guide](https://docs.oracle.com/en-us/iaas/Content/Identity/users/assign-groups-user-account.htm)
 
 3. **Establish the parent.** If missing, review the exact name and root-parent
    placement, then have the authorized administrator create the initial parent
