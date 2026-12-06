@@ -356,6 +356,9 @@ def main(argv=None):
     elif args.command == "cost":
         for line in common.project_module().helper("launch_cost").summary_lines(value):
             print(line)
+    elif value.get("schema") == "oci-workload-readiness/1":
+        for line in common.project_module().helper("readiness").summary_lines(value, args.config_file):
+            print(line)
     elif args.command == "sre" and args.action == "plan":
         print(f"Rehearsal test plan: {value['environment']} ({value['profile']}; preview)")
         print(value["critical_journey_prompt"])

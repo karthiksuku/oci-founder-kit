@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 
 ROOT = Path(__file__).resolve().parents[1]
 RATES = ROOT / "recipes/launch-cost/rates.json"
@@ -23,6 +24,7 @@ EXTRAS = ("database_identity", "object_storage", "registry", "state_backups", "n
 GROUPS = BASE + EXTRAS
 COST_FIELDS = ("demo_24h_usd", "run_30d_usd")
 KEEP_FIELDS = ("kept_count", "kept_30d_usd")
+MAX_AGE_DAYS = 30
 
 
 class CostInputError(ValueError):
@@ -40,19 +42,22 @@ def number(value):
     return type(value) in (int, float) and 0 <= value <= 10 ** 12
 
 
-def dated(value, today):
+def parse_day(value):
     require(isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value))
-    parsed = dt.date.fromisoformat(value)
-    require(0 <= (today - parsed).days <= 30)
+    return dt.date.fromisoformat(value)
+
+
+def dated(value, today):
+    parsed = parse_day(value)
+    require(0 <= (today - parsed).days <= MAX_AGE_DAYS)
     return parsed
 
 
-def unit_rate(row, sku, metric, today):
+def unit_rate(row, sku, metric):
     src = row.get("price_source")
     require(isinstance(src, dict) and row.get("part_number") == src.get("part_number") == sku
             and row.get("expected_metric") == src.get("metric") == metric
             and row.get("evidence") == "sourced" and src.get("source") == SOURCE)
-    dated(src.get("checked_at"), today)
     if row.get("tiers") is None:
         require(number(row.get("unit_price")))
         return row["unit_price"], "flat"
@@ -77,17 +82,27 @@ def infra_rates(env, rates, attached, today):
     units = {"container_cpu": env["target"].get("ocpus"), "container_memory": env["target"].get("memory_gbs"),
              "load_balancer": 1, "load_balancer_bandwidth": 10}
     result = []
+    freshness = {}
     for key, (sku, metric) in SKUS.items():
         input_line = by_id.get(key, {})
         try:
-            price, basis = unit_rate(input_line, sku, metric, today)
-            checked = input_line["price_source"]["checked_at"]
+            price, basis = unit_rate(input_line, sku, metric)
+            source_day = parse_day(input_line["price_source"].get("checked_at"))
+            require(source_day <= today)
+            usable_through = source_day + dt.timedelta(days=MAX_AGE_DAYS)
+            status = "usable" if today <= usable_through else "expired"
+            freshness[key] = {"status": status, "checked_at": source_day.isoformat(),
+                              "usable_through": usable_through.isoformat()}
         except (ValueError, TypeError):
+            freshness[key] = {"status": "unavailable", "checked_at": None, "usable_through": None}
+        # Keep the original quote rows stable: older cleanup reports bind their hash.
+        checked = freshness[key]["checked_at"]
+        if freshness[key]["status"] != "usable":
             price, basis, checked = None, "missing, stale or mismatched price", None
         quantity = units[key] if attached and number(units[key]) and units[key] > 0 else None
         result.append({"id": key, "part_number": sku, "unit": metric, "quantity": quantity,
                        "unit_usd": price, "rate_basis": basis, "price_checked_at": checked})
-    return result
+    return result, freshness
 
 
 def assumption_template(env, binding, today):
@@ -151,10 +166,6 @@ def after_cleanup(comparison, expected, template, as_of, today):
 
 def forecast(env, binding, rates, assumptions, cleanup, *, attached, today):
     require(env["role"] in {"rehearsal", "production"} and env["blueprint"] == "web-container", "COST_TARGET")
-    template = assumption_template(env, binding, today)
-    data = template if assumptions is None else assumptions
-    require(isinstance(data, dict) and set(data) == set(template) and
-            all(data.get(k) == template[k] for k in ("schema", "environment", "target_sha256", "currency")))
     # Reconstruct the original forecast when reconciling a later cleanup.
     # A historical comparison must never make expired input current for a new launch.
     quote_day = today
@@ -162,9 +173,13 @@ def forecast(env, binding, rates, assumptions, cleanup, *, attached, today):
         require(isinstance(cleanup, dict) and isinstance(cleanup.get("estimate_as_of"), str))
         quote_day = dt.date.fromisoformat(cleanup["estimate_as_of"])
         require(quote_day <= today)
+    template = assumption_template(env, binding, quote_day)
+    data = template if assumptions is None else assumptions
+    require(isinstance(data, dict) and set(data) == set(template) and
+            all(data.get(k) == template[k] for k in ("schema", "environment", "target_sha256", "currency")))
     as_of = dated(data["as_of"], quote_day)
     inputs = validate_items(data["items"], cleanup=False)
-    infra = infra_rates(env, rates, attached, quote_day)
+    infra, freshness = infra_rates(env, rates, attached, quote_day)
     windows = {}
     for hours, field in ((24, "demo_24h"), (720, "run_30d")):
         values = {r["id"]: None if r["quantity"] is None or r["unit_usd"] is None
@@ -182,10 +197,24 @@ def forecast(env, binding, rates, assumptions, cleanup, *, attached, today):
     complete = (all(w["estimate_usd"] is not None for w in (*windows.values(), keep))
                 and all(inputs.get(key, {}).get("kept_count") is not None for key in GROUPS)
                 and (cleanup is None or after["status"] == "compared"))
+    refresh_steps = []
+    if cleanup is None and any(row["status"] != "usable" for row in freshness.values()):
+        recheck = ".oci-founder-kit/scripts/oci-kit cost preview --environment " + shlex.quote(env["name"])
+        recheck += ' --rates "$private_cost_dir/rates.json"'
+        if assumptions is not None:
+            recheck += ' --assumptions "${assumptions_file:?Set assumptions_file to your reviewed assumptions path}"'
+        refresh_steps = [
+            "umask 077 &&",
+            "private_cost_dir=$(mktemp -d) &&",
+            "python3 .oci-founder-kit/skills/founder-value/scripts/price_lookup.py fill "
+            '.oci-founder-kit/recipes/launch-cost/rates.template.json --out "$private_cost_dir/rates.json" &&',
+            recheck,
+        ]
     return {"schema": "oci-launch-cost/1", "environment": env["name"], "target_sha256": binding,
             "status": "estimated" if complete else "incomplete", "currency": "USD",
             "estimate_sha256": identity, "as_of": quote_day.isoformat(), "assumptions_as_of": as_of.isoformat(),
             "historical_comparison": quote_day < today, "source": PRICE_URL,
+            "rate_freshness": freshness, "refresh_steps": refresh_steps,
             "blueprint_source_verified": attached, "terraform_plan_priced": False, "infrastructure": infra, **windows,
             "owner_input_items": inputs, "retained_30d": keep, "after_cleanup": after,
             "assumptions_template": template, "cleanup_template": after_template,
@@ -214,6 +243,8 @@ def request(project, *, environment, rates=None, assumptions=None, after_cleanup
 
 def summary_lines(result):
     lines = [f"Launch cost preview for {result['environment']} (USD, forecast dated {result['as_of']})"]
+    if result["historical_comparison"]:
+        lines.append("Historical comparison. Rate validity below is evaluated on the original forecast date.")
     for field, label in (("demo_24h", "24-hour demo"), ("run_30d", "30 days running"),
                          ("retained_30d", "Next 30 days after planned cleanup")):
         item = result[field]
@@ -244,5 +275,15 @@ def summary_lines(result):
             lines.append(f"After cleanup: {key}, reported count {count if count is not None else 'unknown'}, estimated difference {cost}")
     if not result["blueprint_source_verified"]:
         lines.append("Attach the reviewed web-container Terraform source for this environment to estimate its shape.")
+    for item in result["infrastructure"]:
+        rate = result["rate_freshness"][item["id"]]
+        line = f"{item['id']} ({item['part_number']}): {rate['status']}"
+        if rate["checked_at"]:
+            line += f", checked {rate['checked_at']}, usable through {rate['usable_through']} UTC"
+        lines.append(line)
+    if result["refresh_steps"]:
+        lines.append("From the app folder, refresh rates in a new private directory and rerun. "
+                     "The lookup contacts Oracle's public catalogue.")
+        lines.extend(result["refresh_steps"])
     lines.append("Review missing assumptions in docs/LAUNCH-COST.md. Budget alerts are soft limits.")
     return lines

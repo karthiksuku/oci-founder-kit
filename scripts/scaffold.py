@@ -127,10 +127,21 @@ npm --prefix app test
 Creation did not run these commands, inspect credentials or verify OCI readiness.
 Record actual results and the next action in [docs/PROGRESS.md](docs/PROGRESS.md).
 
-If created through project.py, resume the private workflow with:
+## Resume this project
+
+List the saved environments. If the list contains names, choose the existing
+target you intend to continue.
 
 ```sh
-python3 .oci-founder-kit/scripts/project.py resume --project .
+python3 .oci-founder-kit/scripts/kit.py environment list --project .
+# Replace ENVIRONMENT with a name from the list.
+python3 .oci-founder-kit/scripts/kit.py next --project . --environment ENVIRONMENT
+```
+
+If the list succeeds and is empty, continue an existing original progress record with:
+
+```sh
+python3 .oci-founder-kit/scripts/kit.py next --project .
 ```
 
 For a direct blueprint.py creation, initialize progress first with the installed

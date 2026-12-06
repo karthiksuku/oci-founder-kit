@@ -1,6 +1,8 @@
 """A launch cost forecast keeps incomplete pricing and observed use distinct."""
 from datetime import date, datetime, timedelta, timezone
+from contextlib import redirect_stderr
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -8,6 +10,8 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
+from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("launch_cost", ROOT / "scripts/launch_cost.py")
@@ -51,6 +55,76 @@ class LaunchCost(unittest.TestCase):
         self.rates["options"]["oci"]["lines"][0]["price_source"]["metric"] = "GB per month"
         self.rates["options"]["oci"]["lines"][1]["price_source"]["part_number"] = "B93030"
         self.assertEqual(self.forecast()["demo_24h"]["unknown"][:2], ["container_cpu", "container_memory"])
+
+    def test_each_rate_shows_its_inclusive_window_even_when_another_rate_expires(self):
+        priced = self.today
+        self.today += timedelta(days=30)
+        dates = self.rates["options"]["oci"]["lines"]
+        dates[1]["price_source"]["checked_at"] = (priced - timedelta(days=1)).isoformat()
+        dates[2]["price_source"]["metric"] = "unexpected"
+        dates[3]["price_source"]["checked_at"] = (self.today + timedelta(days=1)).isoformat()
+        report = self.forecast()
+        windows = report["rate_freshness"]
+        self.assertEqual(windows["container_cpu"], {"status": "usable", "checked_at": priced.isoformat(),
+                                                    "usable_through": self.today.isoformat()})
+        self.assertEqual(windows["container_memory"], {"status": "expired", "checked_at": (priced - timedelta(days=1)).isoformat(),
+                                                       "usable_through": (self.today - timedelta(days=1)).isoformat()})
+        for name in ("load_balancer", "load_balancer_bandwidth"):
+            self.assertEqual(windows[name], {"status": "unavailable", "checked_at": None, "usable_through": None})
+        self.assertIsNotNone(report["demo_24h"]["known_usd"])
+        self.assertIsNone(report["demo_24h"]["estimate_usd"])
+        self.assertIn("container_memory", report["demo_24h"]["unknown"])
+        text = "\n".join(cost.summary_lines({**report, "reported_usage": {"status": "unknown"}}))
+        for name, (sku, _) in cost.SKUS.items():
+            line = next(line for line in text.splitlines() if sku in line)
+            self.assertIn(windows[name]["status"], line)
+            if windows[name]["checked_at"]:
+                self.assertIn(windows[name]["checked_at"], line)
+                self.assertIn(windows[name]["usable_through"], line)
+        self.assertIn("price_lookup.py fill", text)
+        self.assertIn("cost preview --environment rehearsal --rates", text)
+
+    def test_historical_comparison_preserves_a_pre_upgrade_estimate(self):
+        self.today = date(2025, 1, 1)
+        lines = [{"id": key, "part_number": sku, "expected_metric": metric, "unit_price": 1, "evidence": "sourced",
+                  "price_source": {"source": cost.SOURCE, "part_number": sku, "metric": metric, "checked_at": self.today.isoformat()}}
+                 for key, (sku, metric) in cost.SKUS.items()]
+        self.rates = {"schema": "oci-launch-rates/1", "currency": "USD", "options": {"oci": {"lines": lines}}}
+        # Captured with d3e1982 and the synthetic inputs above.
+        original_identity = "a0789aff94f1995072864df169fffdd60950dd76874f2157f33dcd6ac7eb9285"
+        original = self.forecast()
+        self.assertEqual(original["estimate_sha256"], original_identity)
+        after = original["cleanup_template"]
+        after["inventory_evidence_sha256"] = "c" * 64
+        self.today += timedelta(days=31)
+        after["as_of"] = self.today.isoformat()
+        replay = self.forecast(original["assumptions_template"], after)
+        self.assertEqual(replay["estimate_sha256"], original_identity)
+        self.assertEqual(self.forecast(cleanup=after)["estimate_sha256"], original_identity)
+        self.assertTrue(replay["historical_comparison"])
+        self.assertTrue(all(row["status"] == "usable" for row in replay["rate_freshness"].values()))
+        text = "\n".join(cost.summary_lines({**replay, "reported_usage": {"status": "unknown"}}))
+        self.assertIn("Historical", text)
+        self.assertNotIn("price_lookup.py fill", text)
+        self.assertIsNone(self.forecast()["demo_24h"]["known_usd"])
+
+    def test_catalogue_unavailable_leaves_existing_estimate_and_billing_unknown(self):
+        lookup_spec = importlib.util.spec_from_file_location("price_lookup", ROOT / "skills/founder-value/scripts/price_lookup.py")
+        lookup = importlib.util.module_from_spec(lookup_spec)
+        lookup_spec.loader.exec_module(lookup)
+        self.today += timedelta(days=31)
+        with tempfile.TemporaryDirectory() as directory:
+            new_file = Path(directory) / "rates.json"
+            with mock.patch.object(lookup, "fetch_part", side_effect=URLError("offline")), redirect_stderr(io.StringIO()):
+                code = lookup.main(["fill", str(ROOT / "recipes/launch-cost/rates.template.json"), "--out", str(new_file)])
+            self.assertEqual(code, 1)
+            self.assertFalse(new_file.exists())
+        report = self.forecast()
+        self.assertIsNone(report["run_30d"]["known_usd"])
+        self.assertTrue(all(price["status"] == "expired" for price in report["rate_freshness"].values()))
+        text = "\n".join(cost.summary_lines({**report, "reported_usage": {"status": "unknown"}}))
+        self.assertIn("Reported Usage API cost: unknown", text)
+        self.assertIn("mktemp -d", text)
 
     def test_reviewed_extras_and_post_cleanup_inventory_are_bound_and_compared(self):
         inputs = self.forecast()["assumptions_template"]
@@ -148,3 +222,16 @@ class LaunchCost(unittest.TestCase):
             full = json.loads(subprocess.run(command, capture_output=True, check=True).stdout)
             self.assertEqual(full["status"], "estimated")
             self.assertTrue(full["run_30d"]["estimate_usd"])
+
+            old_date = (datetime.now(timezone.utc).date() - timedelta(days=31)).isoformat()
+            self.rates["options"]["oci"]["lines"][0]["price_source"]["checked_at"] = old_date
+            rates.write_text(json.dumps(self.rates))
+            incomplete = subprocess.run(command, capture_output=True)
+            self.assertEqual(incomplete.returncode, 3)
+            report = json.loads(incomplete.stdout)
+            self.assertEqual(report["rate_freshness"]["container_cpu"]["status"], "expired")
+            self.assertIn("--assumptions", report["refresh_steps"][-1])
+            self.assertNotIn(str(private), "\n".join(report["refresh_steps"]))
+            human = subprocess.run([arg for arg in command if arg != "--json"], capture_output=True, text=True)
+            self.assertEqual(human.returncode, 3)
+            self.assertIn("\n".join(report["refresh_steps"]), human.stdout)

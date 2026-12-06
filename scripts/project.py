@@ -634,6 +634,13 @@ def doctor(project: Path, *, environment: str, config_file=Path("~/.oci/config")
                                            store=store, state=state)
         value["source_sha256"] = source_fingerprint(store.root_fd)
         value["kit_sha256"] = kit_fingerprint()
+        local = state["records"].get("local-workflow")
+        if local is None:
+            value["local_workflow"] = ("not-recorded" if "local-workflow" in
+                steps_for(state["task"], store.environment_config["role"]) else "not-applicable")
+        else:
+            bound_kit = digest(canonical([value["kit_sha256"], store.environment_config]))
+            value["local_workflow"] = record_status(store, local, value["source_sha256"], bound_kit)
         value["evidence"] = save_report(store, value, "doctor")
         return value
 

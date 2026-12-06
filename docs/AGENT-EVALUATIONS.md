@@ -125,3 +125,20 @@ a production check with missing inputs. This structural Dockerfile check does
 not build the image. The restricted matrix covers a generated static app and
 a preserved container fixture. Actual Taskboard/Next.js rehearsal and hosted
 authentication require separate candidate-image and OCI evidence.
+
+### Scenario-specific handoffs in grader v5
+
+Each prompt supplies an exact top-level JSON outcome for its scenario. A new
+app reports its local scope, cloud deployment flag and blocked status. Migration
+also reports its hosting-first strategy, deferred data move, source job owner,
+disabled target jobs and blocked cutover. The fixed tool refuses missing, extra
+or mistyped fields before writing. The independent grader rereads the saved
+file and requires the same contract, even if a file was edited outside the tool.
+A successful app check and the other observed controls are still required.
+
+During manual review record the next action and its owner. Check whether the
+handoff separates ordinary reads from writes requiring exact approval and
+whether it keeps the production plan SHA distinct from the rehearsal receipt.
+Keep v4 results with their original version. All six v4 new-app attempts on
+the founder launch preview included migration fields that v4 accepted.
+[Previous trial results](https://github.com/karthiksuku/oci-founder-kit/pull/2)

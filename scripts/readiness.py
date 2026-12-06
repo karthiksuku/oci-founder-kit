@@ -8,6 +8,7 @@ import ipaddress
 import math
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -200,3 +201,52 @@ def diagnose(config: dict, *, config_file: Path = Path("~/.oci/config"), live=Fa
     if store is not None and config["role"] == "rehearsal":
         value["launch_workflow"] = p.helper("sre_plan").launch_route(store, state, p)
     return value
+
+
+def summary_lines(report, config_file=Path("~/.oci/config")):
+    """Render the same observations stored in the private JSON readiness report."""
+    packet = report["permission_review"]
+    reads = packet["reads_to_verify"]
+    command = list(packet["recheck_command"])
+    if not packet["uses_default_config"]:
+        command[-1] = str(config_file.expanduser().absolute())
+    offline = [arg for arg in command if arg != "--live"]
+    checks = report["checks"]
+    access = report["access"]["checks"]
+    local = report.get("local_workflow", "not-recorded")
+    attempted = any("api_read" in row for row in access)
+    observed = "Read-only OCI checks attempted" if attempted or reads else "No OCI access established by this check"
+    lines = [f"Environment: {report['environment']} · {report['blueprint']} · {report['status']}",
+             f"Local: app workflow {local}. The doctor checks prerequisites and saved evidence.",
+             f"OCI: {observed}. Deployment permissions, capacity and hosted app behavior still need evidence."]
+    if local in ("stale", "blocked", "not-recorded"):
+        lines.append("Run one customer action locally and record its actual result for this environment.")
+    for row in access + checks:
+        if row["status"] == "blocked":
+            lines.append(f"Blocked check: {row['check']}. {row['message']}")
+    blocked = {row["check"] for row in access + checks if row["status"] == "blocked"}
+    if "deployment_target" in blocked:
+        lines.append("Next (founder): choose the intended OCI rehearsal. This environment represents the source host.")
+        command = ["python3", ".oci-founder-kit/scripts/kit.py", "environment", "list", "--project", "."]
+    elif "session_lifetime" in blocked:
+        lines.append("Next (founder): refresh or reauthenticate the selected browser session, then recheck locally.")
+        command = offline
+    elif reads:
+        lines.append("Next (authorized administrator): " + packet["instruction"])
+        for row in reads:
+            lines.append(f"  {row['operation']} · {row['permission_to_verify']} · {row['scope']}")
+    elif blocked:
+        lines.append("Next (founder): review the blocked checks above with the owner of the affected configuration.")
+        if not attempted:
+            command = offline
+    elif any(row["check"] == "compartment" and row["status"] == "unknown" for row in access):
+        lines.append("Next (authorized administrator): confirm the intended non-root compartment, human group and scoped membership.")
+        command = offline
+    elif any(row["check"] in ("tenancy", "region") and row["status"] == "unknown" for row in access):
+        lines.append("Next (founder): select the region and private OCI profile in the onboarding guide, then recheck locally.")
+        command = offline
+    else:
+        lines.append("Next (operator): review any missing selections and use a bounded read to check OCI readiness.")
+    lines.append("Recheck: " + shlex.join(command))
+    lines.append("Check details and remaining unknowns with doctor --json.")
+    return lines

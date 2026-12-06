@@ -59,6 +59,12 @@ class Onboarding(unittest.TestCase):
         self.assertFalse(result["approval_granted"])
         self.assertTrue({"environment", "role", "profile", "auth", "region"}.issubset(result["missing"]))
         self.assertNotIn("PRIVATE_SYNTHETIC_APP_VALUE", json.dumps(result))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            onboard.render(result)
+        for text in ("Environment: none selected", "Local:", "OCI:", "Next (", "sign-in", "administrator"):
+            self.assertIn(text, output.getvalue())
+        self.assertNotIn("PRIVATE_SYNTHETIC_APP_VALUE", output.getvalue())
         self.assertTrue(Path(result["next_action"]["command"][1]).is_file())
 
     def test_prepare_requires_explicit_environment_and_role_before_writes(self):
