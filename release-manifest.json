@@ -790,7 +790,7 @@
     },
     "docs/SRE-VERIFIER.md": {
       "executable": false,
-      "sha256": "ccb425b3f96ba8f9b2f3ee5d81462f8e588d5abbaf0196f399cd9bdd48a5dfd8"
+      "sha256": "5c31871cf6be8e4f207c6a619d4f3ce013aaf44831f7269f457b25abfe95803b"
     },
     "docs/SRE.md": {
       "executable": false,
@@ -1046,7 +1046,7 @@
     },
     "recipes/sre-ci/deployed-rescan.workflow.yml": {
       "executable": false,
-      "sha256": "054e59afb7d63fb0d2712a9b0ef140b895b9888d3338b51c9217077badd12db4"
+      "sha256": "1353ebf4ea169bb3f730334b1b998f6bd2bf3f98d94b56e2f7ef38c77e4f343b"
     },
     "recipes/sre-ci/founder-pr.workflow.yml": {
       "executable": false,
@@ -1190,7 +1190,7 @@
     },
     "scripts/sre_gate.py": {
       "executable": false,
-      "sha256": "7fe852cfc469c80ea986544e407dc17ac210524915217b49d70ffa927acfa7af"
+      "sha256": "6074d9124a2e0696488082dbb3569facb9d25e6bc84249e6580828bbc47b4f57"
     },
     "scripts/sre_latency_drill.py": {
       "executable": false,
@@ -1214,7 +1214,7 @@
     },
     "scripts/sre_scan.py": {
       "executable": false,
-      "sha256": "cc5b1b8aa41355b0f3e45cfc613f338b9838b645a9140d8ec176f969c2c49872"
+      "sha256": "10f233b2f23bad21f36bd94d015bfa89ed3aca582300965df227a3972e0aa813"
     },
     "scripts/support.py": {
       "executable": false,
@@ -1830,7 +1830,7 @@
     },
     "tests/test_sre_gate.py": {
       "executable": false,
-      "sha256": "62a2a27a2b44ce47e1097f815e3431b65cbd59314782cad1793b01a72c43c201"
+      "sha256": "c1c1d9ddea3fe7755f6ac7110c23473f077377240033e8f93ad5b21d6ddac92c"
     },
     "tests/test_sre_monitor.py": {
       "executable": false,
@@ -1842,7 +1842,7 @@
     },
     "tests/test_sre_scan.py": {
       "executable": false,
-      "sha256": "91ae775bb29b07c3160e0b66cf0473ce8fc704605bdea3c894d556c0bf0982c8"
+      "sha256": "ff962d2248e84ad2d5ef3b000dd1435212c99bc752a505e80b2e29ef981d8d72"
     },
     "tests/test_update.py": {
       "executable": false,

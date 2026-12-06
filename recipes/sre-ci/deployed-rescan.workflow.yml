@@ -43,8 +43,9 @@ jobs:
           import json, os, pathlib, sys
           folder = pathlib.Path(sys.argv[1])
           docs = [json.loads((folder / item / "summary.json").read_bytes()) for item in ("local", "registry")]
+          if docs[0].get("schema") != "oci-sre-scan/4":
+              raise SystemExit("Historical Terraform coverage cannot authorize a current release.")
           if os.environ["FOUNDER_RELEASE_PROFILE"] == "new-app-nextjs" and (
-              docs[0].get("schema") != "oci-sre-scan/3" or
               docs[0].get("selected_lock_sha256") != os.environ["FOUNDER_SELECTED_LOCK_SHA256"]
           ):
               raise SystemExit("Selected application scan is unverified.")
