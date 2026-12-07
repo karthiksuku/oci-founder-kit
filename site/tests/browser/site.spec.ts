@@ -351,6 +351,7 @@ test('compact mobile handoff puts copy before the expandable full prompt', async
 });
 
 test('the Console guide opens each reviewed screen at full size on mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   await page.getByLabel('Find a guide').fill('Console walkthrough');
@@ -358,10 +359,19 @@ test('the Console guide opens each reviewed screen at full size on mobile', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('OCI Console walkthrough');
 
   const sections = page.locator('#screens > section');
-  await expect(sections).toHaveCount(10);
+  const nav = page.getByRole('navigation', { name: 'Console screenshots' });
+  for (const label of ['Set up account access', 'Check networking and state storage', 'Verify a deployment and its costs']) {
+    const toggle = nav.getByText(label, { exact: true });
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle.locator('..')).toHaveAttribute('open', '');
+  }
+  await expect(sections).toHaveCount(18);
   for (const section of await sections.all()) {
     const heading = await section.getByRole('heading').innerText();
-    await page.getByRole('navigation', { name: 'Console screenshots' }).getByRole('link', { name: heading }).click();
+    await nav.getByRole('link', { name: heading, exact: true }).click();
+    expect(new URL(page.url()).hash).toBe('#' + await section.getAttribute('id'));
+    await expect(section.getByRole('link', { name: 'Oracle instructions: ' + heading })).toHaveAttribute('href', /^https:\/\/docs\.oracle\.com\//);
     const img = section.getByRole('img');
     await img.scrollIntoViewIfNeeded();
     await img.evaluate(node => (node as HTMLImageElement).decode());

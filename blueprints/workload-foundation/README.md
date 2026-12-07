@@ -28,12 +28,7 @@ doctor's explicit live read mode when authorized to inspect OCI metadata. Denied
 reads, inherited IAM, actual capacity and network overlap remain unknown until
 verified. Never select a different profile to circumvent an existing deny.
 
-To check an existing VCN, open its **Subnets** tab in the intended region.
-Compare **IPv4 CIDR block** and **Subnet access** for each subnet with the
-network plan. The kit expects a public load-balancer subnet and a private
-application subnet.
-
-![Subnets tab showing an available subnet, its IPv4 CIDR block and public subnet access.](../../docs/assets/console/vcn-subnets.png)
+Before reusing an existing VCN, [check the subnets, routes and network security groups in the Console](#check-your-workload-network-in-the-console).
 
 To reuse existing infrastructure, provide an owner-only file containing mode
 reuse, existing target/backend selections, and certificate responsibility.
@@ -132,3 +127,49 @@ Public design references reviewed 16 November 2026:
 [certificate renewal](https://docs.oracle.com/en-us/iaas/Content/certificates/renewing-certificate.htm).
 The implementation is original kit code; no internal policy or customer material
 is included.
+
+## Check your workload network in the Console
+
+Open **Networking → Virtual cloud networks** in the workload region. Select the
+intended compartment and VCN. Use these read-only checks to compare a network
+you plan to reuse, or one you have already deployed, with the approved plan.
+
+### Identify both subnets
+
+Open **Subnets** and read **Subnet Access**, **State** and **CIDR Block**. Match
+the public subnet to the load balancer and the private subnet to the application.
+The CIDRs in the workshop belong to its example VCN. Select each subnet and
+follow its route-table link. [Oracle’s subnet details guide](https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/get-subnet.htm)
+
+![Subnet Access shows Private (Regional) for the first available subnet and Public (Regional) for the second.](../../docs/assets/console/subnet-access.png)
+
+### Read each subnet’s route rules
+
+On the associated route table, open **Route Rules**. You can also find the table
+under **VCN → Routing**, or **Resources → Route Tables** in the sidebar layout.
+The workshop table shown below is empty. For this kit’s network, look for these
+destination and target pairs. [Oracle’s route-table guide](https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/get-details-routetable.htm)
+
+| Subnet | Destination | Expected target |
+|---|---|---|
+| Public load balancer | `0.0.0.0/0` | Internet gateway |
+| Private application | `0.0.0.0/0` | NAT gateway |
+| Private application | Regional Oracle Services Network service CIDR | Service gateway |
+
+![Route Rules tab showing Destination, Target Type and Target columns above an empty table.](../../docs/assets/console/subnet-route-rules.png)
+
+### Check which traffic can reach the application
+
+The foundation creates the subnets and an empty security list. The web-container
+deployment adds its network security groups. After that deployment, open
+**VCN → Security → Network Security Groups**. Check the compartment filter and
+open the load-balancer and application groups. Confirm that the load balancer
+allows HTTPS from the approved client ranges, and that the application group
+accepts its configured port from the load-balancer group.
+[Oracle’s network security groups guide](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/networksecuritygroups.htm)
+
+![Network Security Groups with a compartment filter above an empty results list.](../../docs/assets/console/network-security-groups.png)
+
+If an expected row is missing or a read is denied, recheck the region,
+compartment, filters and deployment stage. Give the administrator the failed
+check privately. Any change to the network goes through its reviewed plan.

@@ -123,11 +123,33 @@ Raw logs and arbitrary service error messages are not collected or exported.
 Read the [Container Instance metric contract](https://docs.oracle.com/en-us/iaas/Content/container-instances/container-instance-metrics.htm)
 and the [resource health API](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/lb/load-balancer-health/get.html).
 
+To investigate an unexpected revision, open **Developer Services → Container
+Instances** in the deployment region. Select the workload compartment, open
+the instance identified by the apply receipt, then select **Containers**.
+Find your app’s row and check **State** and **Image URL**. The workshop
+shows three active containers with tagged images. For your app, compare the
+observed digest with the tested digest in your release record. If you can see
+only a tag, keep the digest unverified and use the private readback above.
+For a failed start, check **Work requests** on the same instance. [Oracle’s Container Instance details](https://docs.oracle.com/en-us/iaas/Content/container-instances/listing-container-instances.htm)
+
+[![Containers tab of a sample active Container Instance with three rows and separate State and Image URL columns.](assets/console/container-state.png)](assets/console/container-state.png)
+
 In the Console, open the selected load balancer and its **Backend sets**.
 Check the **Health** column. If a set reports a problem, open it to inspect
 individual backends and recheck the app's HTTPS endpoint.
 
 ![Load balancer backend sets table showing OK in the Health column for the example set.](assets/console/load-balancer-health.png)
+
+If a workload alarm fired, open **Observability & Management → Alarm
+Definitions**, choose the workload compartment and open the alarm. Under
+**Alarm data**, choose a window around the incident and open **Alarm transition
+history**. Compare the transition timestamp with your deployment and the
+measured HTTPS symptom. The workshop’s older **Alarm history** layout shows
+the six-hour chart and a **Firing** transition below it. If your role cannot
+read the alarm, record that the history is unknown and ask the monitoring owner
+to check that window. [Oracle’s alarm history guide](https://docs.oracle.com/en-us/iaas/Content/Monitoring/Tasks/get-alarm-history.htm)
+
+[![Alarm history with Last 6 hours selected, a metric chart and a timestamped Firing transition below it.](assets/console/alarm-history.png)](assets/console/alarm-history.png)
 
 Observation is bounded to 20 client requests, 120 seconds overall and the existing
 bounded client-output limit. Each request checks temporary-session consistency;

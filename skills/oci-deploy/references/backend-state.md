@@ -23,7 +23,18 @@ pending.
 ## Establish the storage boundary
 
 Select an existing private, versioned state bucket separately from application
-uploads. Keep its creation state and receipt outside that bucket. Review:
+uploads. In the intended region, open **Storage → Buckets**, select the
+dedicated state compartment and find the exact bucket supplied by your
+administrator. In that row, check that **Visibility** reads **Private**.
+
+![Buckets table with the workshop bucket name highlighted and Private in its Visibility column.](../../../docs/assets/console/state-bucket-visibility.png)
+
+Select the bucket name and look under **Details → Features** for **Object
+versioning**. The kit requires **Enabled**. If either setting differs or the
+details are unreadable, pause before initializing Terraform and ask the bucket
+owner to review the selected target. [Oracle’s bucket details guide](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/managingbuckets_topic-To_view_bucket_details.htm)
+
+Keep the bucket’s creation state and receipt outside that bucket. Review:
 
 - The exact operator identity, existing API-key or temporary-session profile, region, namespace,
   bucket, state key and lock key. The lock key is the state key plus `.lock` in

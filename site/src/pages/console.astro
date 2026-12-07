@@ -12,13 +12,22 @@ import keys from '../../../docs/assets/console/api-keys.png';
 import subnets from '../../../docs/assets/console/vcn-subnets.png';
 import health from '../../../docs/assets/console/load-balancer-health.png';
 import budget from '../../../docs/assets/console/budget-alert-rules.png';
+import registry from '../../../docs/assets/console/registry-private.png';
+import containers from '../../../docs/assets/console/container-state.png';
+import alarm from '../../../docs/assets/console/alarm-history.png';
+import accessError from '../../../docs/assets/console/access-error.png';
+import subnetAccess from '../../../docs/assets/console/subnet-access.png';
+import routes from '../../../docs/assets/console/subnet-route-rules.png';
+import securityGroups from '../../../docs/assets/console/network-security-groups.png';
+import stateBucket from '../../../docs/assets/console/state-bucket-visibility.png';
 import license from '../../../docs/assets/console/UPL.txt?url&no-inline';
 
 const base = import.meta.env.BASE_URL;
 const doc = (path: string) => `${repository}/blob/main/${path}`;
-const screens = [
+const accessScreens = [
   {
     id: 'sign-in', title: 'Choose your sign-in domain', image: signIn,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signinginIdentityDomain.htm',
     path: 'Oracle Cloud sign-in → Identity domain',
     alt: 'Oracle sign-in with an identity domain selector above the Next button.',
     instruction: 'Use the account name from your welcome email. If Oracle offers several domains, select the one that holds your user account. Complete sign-in and MFA in your own browser.',
@@ -26,6 +35,7 @@ const screens = [
   },
   {
     id: 'domain-users', title: 'Find or invite a developer', image: domainUsers,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Identity/users/create-user-accounts.htm',
     path: 'Identity & Security → Domains → Your domain → User management → Users',
     alt: 'User management tab showing the Users search field and the Create button highlighted.',
     instruction: 'A domain administrator or delegated User administrator searches for the developer first. If the domain manages the account and the person is missing, review the username and contact email before selecting Create. For an externally managed account, ask your identity provider administrator. Some Console layouts list Users in the domain sidebar.',
@@ -33,6 +43,7 @@ const screens = [
   },
   {
     id: 'domain-groups', title: 'Find or create the developer group', image: domainGroups,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Identity/groups/create-groups.htm',
     path: 'Identity & Security → Domains → Your domain → User management → Groups',
     alt: 'Groups search field and Create group button under the User management tab.',
     instruction: 'Search for the approved project group. If the domain manages groups and yours is missing, select Create group and review its name and description before saving. Some layouts list Groups in the domain sidebar. OCI policies determine which resources its members can use.',
@@ -40,6 +51,7 @@ const screens = [
   },
   {
     id: 'group-membership', title: 'Assign a developer to the group', image: groups,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Identity/users/assign-groups-user-account.htm',
     path: 'Identity & Security → Domains → Your domain → Users',
     alt: 'Assign user to group with the example developer group selected and Administrators unchecked.',
     instruction: 'Your administrator opens the intended user, then Groups → Assign user to groups. Confirm the exact group before approving a membership change. The example selects a developer group and leaves Administrators unchecked.',
@@ -47,6 +59,7 @@ const screens = [
   },
   {
     id: 'compartments', title: 'Find the parent compartment', image: compartments,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcompartments.htm',
     path: 'Identity & Security → Compartments',
     alt: 'Compartments list with Create Compartment above the search results.',
     instruction: 'Open the intended parent and check its place in the hierarchy. Reuse an approved non-root parent for the workload. If it is missing, your administrator reviews its name and placement before creating it.',
@@ -54,40 +67,119 @@ const screens = [
   },
   {
     id: 'policy-scope', title: 'Check where a policy is attached', image: policies,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingpolicies.htm',
     path: 'Identity & Security → Policies → Compartment filter',
     alt: 'Policies list filtered to the example Demo compartment with no items displayed.',
     instruction: 'Set the filter to the compartment under review. An empty list can still inherit grants from a parent. Have the administrator check the attachment, statements and inherited access before approving a policy change.',
     link: 'blueprints/workload-access/README.md', action: 'Review scoped operator roles',
   },
   {
+    id: 'access-error', title: 'Resolve “not authorized or not found”', image: accessError,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/API/References/apierrors.htm',
+    path: 'Identity & Security → Domains → Your domain → Groups',
+    alt: 'Oracle’s earlier Groups screen with the message “Authorization failed or requested resource not found”.',
+    instruction: 'The same message can appear for a missing resource or a denied read. Confirm the signed-in identity, domain and target. Have the administrator check the specific operation and its scope, then retry the same read. Reuse a known resource for the check.',
+    link: 'docs/NEW-OCI-ACCOUNT.md#administrator-handoff-for-an-empty-tenancy', action: 'Prepare a scoped administrator handoff',
+  },
+  {
     id: 'api-keys', title: 'Find API keys when your profile needs one', image: keys,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm',
     path: 'Profile → User settings → Token and keys',
     alt: 'Empty API keys list with Add API key highlighted in the Resources layout.',
     instruction: 'Skip this screen when using a temporary browser session. For an approved API-key profile, use Add API key to register the public half of your local pair. Some layouts show API keys under Resources. Keep the private key on your machine.',
     link: 'skills/oci-ready/references/credentials.md#local-setup', action: 'Follow the credential setup',
   },
+];
+const foundationScreens = [
   {
-    id: 'vcn-subnets', title: 'Distinguish the public and private subnets', image: subnets,
+    id: 'vcn-subnets', title: 'Find the subnets in your VCN', image: subnets,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/get-subnet.htm',
     path: 'Networking → Virtual cloud networks → Your VCN → Subnets',
     alt: 'Subnets tab of a VCN showing a public subnet, its state and its IPv4 CIDR.',
     instruction: 'Choose the workload region and compartment. Read the access and CIDR for each subnet. This lab shows a public subnet. The kit expects a public load-balancer subnet and a private application subnet. Compare both with the reviewed plan.',
     link: 'blueprints/workload-foundation/README.md', action: 'Inspect the network foundation',
   },
   {
+    id: 'subnet-access', title: 'Identify the private application subnet', image: subnetAccess,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/get-subnet.htm',
+    path: 'Networking → Virtual cloud networks → Your VCN → Subnets',
+    alt: 'Two available regional subnets with different CIDRs and with Private and Public shown in the Subnet Access column.',
+    instruction: 'Read Subnet Access for both rows. Match the private subnet to the app and the public subnet to the load balancer. If the access setting or CIDR differs from the plan, pause before binding the subnet to your environment.',
+    link: 'blueprints/workload-foundation/README.md#identify-both-subnets', action: 'Compare the subnets with your foundation',
+  },
+  {
+    id: 'subnet-route-rules', title: 'Check where subnet traffic goes', image: routes,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/get-details-routetable.htm',
+    path: 'Networking → Your VCN → Routing → Your route table → Route Rules',
+    alt: 'Route Rules tab with an empty table and column headings for Destination, Target Type and Target.',
+    instruction: 'Open the table linked from each subnet. In the kit foundation the public default route points to the internet gateway. The private default route points to NAT, with a separate service-gateway route for regional Oracle services. The workshop table is empty. Record any missing route for plan review.',
+    link: 'blueprints/workload-foundation/README.md#read-each-subnets-route-rules', action: 'Check the expected gateway targets',
+  },
+  {
+    id: 'network-security-groups', title: 'Check which traffic can reach the app', image: securityGroups,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/networksecuritygroups.htm',
+    path: 'Networking → Your VCN → Security → Network Security Groups',
+    alt: 'Network Security Groups list with the compartment filter applied and an empty results table.',
+    instruction: 'After deploying the web container, find the load balancer and app groups. Compare the allowed HTTPS client ranges and the app port from the load balancer group with your plan. If the list is empty, check the region, compartment and read access before proposing changes.',
+    link: 'blueprints/workload-foundation/README.md#check-which-traffic-can-reach-the-application', action: 'Inspect the application’s network rules',
+  },
+  {
+    id: 'state-bucket-visibility', title: 'Inspect the Terraform state bucket', image: stateBucket,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/managingbuckets_topic-To_view_bucket_details.htm',
+    path: 'Storage → Buckets → State compartment → Your bucket',
+    alt: 'Buckets list filtered by compartment with a sample bucket marked Private in the Visibility column.',
+    instruction: 'Match the bucket name in the state compartment and look for Private. Open its details and check that Object versioning is Enabled. If either value is unknown, pause before initializing the backend. Your administrator must also verify who can read or change state through inherited policies.',
+    link: 'skills/oci-deploy/references/backend-state.md#establish-the-storage-boundary', action: 'Verify access to the state backend',
+  },
+];
+const operationsScreens = [
+  {
+    id: 'registry-private', title: 'Check the private registry plan', image: registry,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Registry/Tasks/registrycreatingarepository.htm',
+    path: 'Developer Services → Container Registry → Create repository',
+    alt: 'Create repository form with a sample compartment, Private selected, and a repository name.',
+    instruction: 'Compare the proposed name and app compartment with the form. Look for Private access and, where shown, Standard repository. If a value differs, correct the plan before approval. Leave creation to the kit so it can record the receipt needed for image publication.',
+    link: 'skills/oci-deploy/references/image-publication.md#create-the-empty-private-repository', action: 'Review the image publication steps',
+  },
+  {
+    id: 'container-state', title: 'Check the running container and image', image: containers,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/container-instances/listing-container-instances.htm',
+    path: 'Developer Services → Container Instances → Your instance → Containers',
+    alt: 'Active container instance showing a separate State and Image URL for each of its three containers.',
+    instruction: 'Find the app container in your selected region and compartment. Check its State and Image URL. The workshop shows version tags. Use the kit’s observe command to compare the actual image digest with the approved release, then test your app over HTTPS.',
+    link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Verify the deployed image',
+  },
+  {
     id: 'load-balancer-health', title: 'Check the backend set after deployment', image: health,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Balance/Tasks/get_backend-server-health.htm',
     path: 'Networking → Load balancers → Your load balancer → Backend sets',
     alt: 'Backend sets table with two backends and an OK health indicator in the rightmost column.',
     instruction: 'Read the Health column for the intended backend set. Open the set to inspect individual backends if the status changes. Follow up with a real HTTPS request and the user action you deployed.',
     link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Verify your running application',
   },
   {
+    id: 'alarm-history', title: 'Trace when an alarm fired', image: alarm,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Monitoring/Tasks/get-alarm-history.htm',
+    path: 'Observability & Management → Alarm Definitions → Your alarm → Alarm data',
+    alt: 'Alarm history with a six-hour UTC window, a metric chart and a Firing transition.',
+    instruction: 'For an existing alarm, choose the UTC window around the incident and read the transition time. Compare it with the deployment and the failed user action. If history is unavailable, check the selected alarm, time range and permission to read it.',
+    link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Compare the alarm with workload evidence',
+  },
+  {
     id: 'budget-alert-rules', title: 'Read the budget alert threshold', image: budget,
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/managingalertrules.htm',
     path: 'Billing & Cost Management → Budgets → Your budget → Budget alert rules',
     alt: 'Budget Alert Rules table with an example threshold of 75 percent of actual spend.',
     instruction: 'Check the budget scope, threshold and whether the metric is actual or forecast spend. The 75% value belongs to the workshop example. Alerts notify recipients while resources can continue accruing charges.',
     link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Compare alerts with reported usage',
   },
 ];
+const groupsByTask = [
+  { title: 'Set up account access', screens: accessScreens },
+  { title: 'Check networking and state storage', screens: foundationScreens },
+  { title: 'Verify a deployment and its costs', screens: operationsScreens },
+];
+const screens = groupsByTask.flatMap(group => group.screens);
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -110,11 +202,16 @@ const screens = [
     <header class="shell top"><a class="wordmark" href={base}>OCI <strong>Founder Kit</strong></a><a href={`${base}#start`}>Back to setup →</a></header>
     <main class="shell">
       <h1>OCI Console walkthrough</h1>
-      <p class="intro">Find the screen for the step you’re on. Each example comes from Oracle’s public guides. Names, regions and menu layouts can differ in your account.</p>
+      <p class="intro">Choose the task you’re working on. Each screen shows where to look, what to check and how to continue in the kit. Use your own region and compartment when following the Oracle examples.</p>
       <p><a href={`${base}welcome/`}>Just received your welcome email? Follow the illustrated tenancy setup guide →</a></p>
       <div class="layout">
         <nav aria-label="Console screenshots">
-          <ul>{screens.map(screen => <li><a href={`#${screen.id}`}>{screen.title}</a></li>)}</ul>
+          {groupsByTask.map(group => (
+            <details>
+              <summary>{group.title}</summary>
+              <ul>{group.screens.map(screen => <li><a href={`#${screen.id}`}>{screen.title}</a></li>)}</ul>
+            </details>
+          ))}
         </nav>
         <div id="screens">
           {screens.map((screen, i) => (
@@ -128,7 +225,10 @@ const screens = [
                   <span>View full size</span>
                 </a>
               </figure>
-              <a href={doc(screen.link)}>{screen.action} →</a>
+              <div class="actions">
+                <a href={doc(screen.link)}>{screen.action} →</a>
+                <a href={screen.oracle} aria-label={`Oracle instructions: ${screen.title}`}>Oracle instructions</a>
+              </div>
             </section>
           ))}
         </div>
@@ -145,7 +245,12 @@ const screens = [
   h1 { max-width: 16ch; font-size: clamp(2.6rem, 6vw, 4.75rem); margin-bottom: 16px; }
   .intro { max-width: 64ch; color: var(--muted); margin-bottom: 36px; }
   .layout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 3fr); gap: clamp(32px, 6vw, 84px); align-items: start; }
-  nav { position: sticky; top: 24px; }
+  nav { position: sticky; top: 24px; max-height: calc(100dvh - 48px); overflow-y: auto; }
+  nav details { border-bottom: 1px solid var(--line); }
+  nav summary { cursor: pointer; padding: 12px 4px; font-weight: 700; }
+  nav summary::marker { color: var(--accent); }
+  nav ul { margin: 0 0 12px 16px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   nav ul { list-style: none; padding: 0; }
   nav a { display: block; padding: 9px 0; border-bottom: 1px solid var(--line); }
   section { padding-block: 30px; border-top: 1px solid var(--line); }
@@ -157,5 +262,5 @@ const screens = [
   figure span { display: inline-block; margin-top: 8px; font-size: .875rem; text-decoration: underline; }
   main a, footer a, .top > a:last-child { text-decoration: underline; text-underline-offset: .2em; }
   footer { padding-block: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; line-height: 1.8; }
-  @media (max-width: 760px) { .layout { display: block; } nav { position: static; margin-bottom: 28px; } main { padding-block: 32px; } }
+  @media (max-width: 760px) { .layout { display: block; } nav { position: static; max-height: none; margin-bottom: 28px; } main { padding-block: 32px; } }
 </style>
