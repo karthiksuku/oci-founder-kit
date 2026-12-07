@@ -122,7 +122,7 @@ Get local checks, the next missing decisions and a guided parent/group/access
 handoff, then prepare reviewed compartment and network plans.
 [New-account guide →](docs/NEW-OCI-ACCOUNT.md)
 
-For a particular control, look up API keys, network subnets, backend health or budget alerts in the [OCI Console walkthrough](https://karthiksuku.github.io/oci-founder-kit/console/).
+Already signed in? Match what you see to a real Oracle screen in the [OCI Console walkthrough](https://karthiksuku.github.io/oci-founder-kit/console/). Jump directly to [a denied read](https://karthiksuku.github.io/oci-founder-kit/console/#access-error), [the private app subnet](https://karthiksuku.github.io/oci-founder-kit/console/#subnet-access) or [the running container image](https://karthiksuku.github.io/oci-founder-kit/console/#container-state).
 
 ### Build an app
 

@@ -44,6 +44,17 @@ with `immutable_tags = false` for this digest-only path. Prepare the selected
 stack's plan through `oci-deploy`, review the scope and cost, obtain approval of
 that exact hash, then apply it. Retain the original creation receipt privately.
 
+Use the Oracle Console example below when reviewing the plan. Under **Developer
+Services → Container Registry**, compare the intended region, **Create in
+compartment**, **Access** and **Repository name** with your plan. The workshop
+shows **Private** in a compartment called **Sandbox**. Use your own approved
+non-root compartment and name. Current layouts may also ask for a repository
+type; this workflow needs **Standard** with top-level structure disabled.
+Leave the Console form unsubmitted and create the resource through the kit’s
+reviewed plan so the publication gate receives its creation receipt. [Oracle’s repository settings](https://docs.oracle.com/en-us/iaas/Content/Registry/Tasks/registrycreatingarepository.htm)
+
+[![Create repository form with Sandbox as the compartment, Private access selected and the example repository name function-repo.](../../../docs/assets/console/registry-private.png)](../../../docs/assets/console/registry-private.png)
+
 Reusing an existing repository is supported by this publication gate only when
 its original successful creation receipt from this kit is available and matches
 the selected repository. Importing a repository identifier through foundation

@@ -38,7 +38,7 @@
     },
     "README.md": {
       "executable": false,
-      "sha256": "45183d51c2f77d732037d24f795adc828a02b6110d73ea1c7ce4803ad0f73643"
+      "sha256": "151a811de8679acda2da98e79e3cb02fca828fd3f8b46253f7875a97af619c7c"
     },
     "SECURITY.md": {
       "executable": false,
@@ -506,7 +506,7 @@
     },
     "blueprints/workload-foundation/README.md": {
       "executable": false,
-      "sha256": "6958b15ed954e0a66bd2d43b2b4068a189398a68613dddb5834e0f3fc077456b"
+      "sha256": "fb4e9a9cd332b90273a6ba6047d787a220a7b3f33fd625462ab87086c81ec033"
     },
     "blueprints/workload-foundation/compartments/.gitignore": {
       "executable": false,
@@ -634,7 +634,7 @@
     },
     "docs/NEW-OCI-ACCOUNT.md": {
       "executable": false,
-      "sha256": "3655d8e64b9eccbc01b2347597fe0f06045404592faf9a1cfc315be697a7f03d"
+      "sha256": "bd1e5e30399bb379f90ea176c79d836bd08ce17e1f932896c0cfa444ac8a7b0c"
     },
     "docs/ONBOARDING-RESEARCH.md": {
       "executable": false,
@@ -642,7 +642,7 @@
     },
     "docs/OPERATIONS.md": {
       "executable": false,
-      "sha256": "aef40505d1fd2cb89638505204263fd0b8affce8b620ffb2446ed3f41060ff7b"
+      "sha256": "45bee32f4bcb3207d62e580ef2bada64e0db21ce40eff66995e072948c339afd"
     },
     "docs/PLAYBOOK.md": {
       "executable": false,
@@ -746,11 +746,19 @@
     },
     "docs/assets/console/README.md": {
       "executable": false,
-      "sha256": "cf998c9704e426279cbd43a528b6a76c9fc5b26e325aa564f17bc84512b26359"
+      "sha256": "12f182e9d48c639ebcb7023d1fa13e87a459c7d8fcc95d4e6fc510d0365b3cf7"
     },
     "docs/assets/console/UPL.txt": {
       "executable": false,
       "sha256": "bbb9aaa6014c5131b6e72ef9c168b9ccf7e5ccd615c90a9100e23c2a7740f04f"
+    },
+    "docs/assets/console/access-error.png": {
+      "executable": false,
+      "sha256": "645d472549818151dd128b8a596e1d4d7d9ce2efd19a28c4abe6fe0ddf5cb18e"
+    },
+    "docs/assets/console/alarm-history.png": {
+      "executable": false,
+      "sha256": "907df3c6f860c3c68deed3febb4cbd27096db14cf64e438e888521ae156fc349"
     },
     "docs/assets/console/api-keys.png": {
       "executable": false,
@@ -763,6 +771,10 @@
     "docs/assets/console/compartments.png": {
       "executable": false,
       "sha256": "777e10b821a88ef98d13bf7bdfc75c11bd4314e6f43b586ea5cf817657537875"
+    },
+    "docs/assets/console/container-state.png": {
+      "executable": false,
+      "sha256": "412349a4c3df75f16e6e875c55d1ad37081e7aa40403178a9ffa29f4a4a42e28"
     },
     "docs/assets/console/domain-groups.png": {
       "executable": false,
@@ -780,13 +792,33 @@
       "executable": false,
       "sha256": "2deeeb4b62c1e313869293b2e97ae144250cd8109f63ff4d16e4d0168e7829af"
     },
+    "docs/assets/console/network-security-groups.png": {
+      "executable": false,
+      "sha256": "06a70083868cd94dc10fed6bcc775df6854573b302c0fdceba800a7ae3783b75"
+    },
     "docs/assets/console/policy-scope.png": {
       "executable": false,
       "sha256": "708e5afdece042864c2fbf291ff6819903de783da15c8923d746b967ec4eea3f"
     },
+    "docs/assets/console/registry-private.png": {
+      "executable": false,
+      "sha256": "37790209f9b7cfb7a032ecad00f01fc7d6df5b46b090d11f222b82204e4b0caf"
+    },
     "docs/assets/console/sign-in.png": {
       "executable": false,
       "sha256": "b9be9ec870838dd71f9d07b0871de6092c76da5ded6221dbc0e582b6d4ee8778"
+    },
+    "docs/assets/console/state-bucket-visibility.png": {
+      "executable": false,
+      "sha256": "31560a805253ecd25fc819953f368486d418133f229d2fdca6e04c2d2d85b9d7"
+    },
+    "docs/assets/console/subnet-access.png": {
+      "executable": false,
+      "sha256": "8e9ed1e92bfbb312a210c6cefc783575631a89d068ddb5dc00fed58be5c936bd"
+    },
+    "docs/assets/console/subnet-route-rules.png": {
+      "executable": false,
+      "sha256": "328dcc2a4f2cd98880220c904c451df3d4257f3e3b73cf5383916ed7ee53c3e3"
     },
     "docs/assets/console/vcn-subnets.png": {
       "executable": false,
@@ -1326,11 +1358,11 @@
     },
     "skills/oci-deploy/references/backend-state.md": {
       "executable": false,
-      "sha256": "02d854f2364da33749bb819bdcabc245ae7e77e16ea2fb51521f7288ec56d3d6"
+      "sha256": "ac1a987e223e17798ec3ac81c8f4541657da6cd8c435f2aa32fc28036b5379e1"
     },
     "skills/oci-deploy/references/image-publication.md": {
       "executable": false,
-      "sha256": "f67b272aaf4af8f8307b582cecd278b053a32802a4277590af252dc37570b316"
+      "sha256": "148f66b38243e0ba281642e18605b9dca3b2d234797678df04e61de2cf3c2198"
     },
     "skills/oci-deploy/references/permissions.md": {
       "executable": false,
@@ -1450,7 +1482,7 @@
     },
     "skills/oci-ready/SKILL.md": {
       "executable": false,
-      "sha256": "1cda45c8c3dede43753477d238b07fc24a12a9a58357dc9e9248e566a00779e6"
+      "sha256": "4bb4a0aa17592936a71dd601f1adef637a9141545744477e5fc0dfc0299fbe1c"
     },
     "skills/oci-ready/agents/openai.yaml": {
       "executable": false,
@@ -1462,7 +1494,7 @@
     },
     "skills/oci-ready/references/troubleshooting.md": {
       "executable": false,
-      "sha256": "5846c5ccabbe2d7af56e6746fbe9c1062dd9df52d5820852bfccbad5591b3f29"
+      "sha256": "628bdfa7f51ddc4c70fc4589c64de4c099e80e5c0d494b6c147e1c4e19bb577a"
     },
     "skills/oci-ready/scripts/oci_doctor.py": {
       "executable": false,

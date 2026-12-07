@@ -25,6 +25,13 @@ and a generic deployment target. It grants no cloud permission and does not
 replace application files. Existing installations and targets are reused only
 after inspection; never select production automatically.
 
+When a step needs the founder or their administrator in the Console, link
+directly to the matching screen. Start a first-time user at the
+[welcome email guide](https://karthiksuku.github.io/oci-founder-kit/welcome/).
+For an existing account, use the symptom links in the
+[troubleshooting guide](references/troubleshooting.md). Ask which status or
+field label they see. Keep account screenshots and identifiers private.
+
 1. Read [credentials](references/credentials.md) when authentication needs setup
    or repair. Keep keys, session archives, tokens and passphrases outside the
    repository and chat. Do not read key/token contents to diagnose them.

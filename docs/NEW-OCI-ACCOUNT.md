@@ -238,6 +238,16 @@ to prepare workload resources; the agent does not automate these Console writes.
    authorized. Review state access with a separate identity. A private bucket
    flag and a successful Terraform plan do not establish effective isolation.
 
+   ![Oracle Groups list displaying “Authorization failed or requested resource not found” below the column headings.](assets/console/access-error.png)
+
+   This older Groups screen shows the message OCI can return when a resource
+   is missing or the signed-in user lacks access. A developer can have the
+   required workload access while group administration stays restricted. Test
+   the actual read your project needs. If it fails, confirm the identity domain,
+   region and compartment, then have the administrator check that the resource
+   exists and the reviewed policy covers that operation. Retry the same read
+   as the developer. [Oracle’s API error reference](https://docs.oracle.com/en-us/iaas/Content/API/References/apierrors.htm)
+
 Keep the administrator packet in private project storage. Include selected
 resource identifiers there, the requested operations, current denial codes,
 the exact proposed policy statements, the reviewer and the required access
