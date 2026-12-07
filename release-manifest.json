@@ -418,7 +418,7 @@
     },
     "blueprints/web-container/README.md": {
       "executable": false,
-      "sha256": "2ecbb3df33be9d3e02d7c2f016017dca0da662d82cc9be469c0d594f9cf8d51b"
+      "sha256": "450cb12b64f04217bbf79a3d86c9be2e70783e90d53ec10117d69fa5a0f03107"
     },
     "blueprints/web-container/blueprint.json": {
       "executable": false,
@@ -602,7 +602,7 @@
     },
     "docs/DEPLOYMENT-CONFIGURATION.md": {
       "executable": false,
-      "sha256": "b0aecb69c2ccb98b93db7275b94be4c225c001a749cd3ea00c8b7394533ad152"
+      "sha256": "e039d9f9c527e77cfb3af34d4793609260e8693bbfce838af964f8494cfa8f9e"
     },
     "docs/ECOSYSTEM.md": {
       "executable": false,
@@ -630,11 +630,11 @@
     },
     "docs/MIGRATION-ACCEPTANCE.md": {
       "executable": false,
-      "sha256": "869e0a4066828298fd1bfcae2fee3c8f12ec8e18f5bea7fee9b5acbefaa66a28"
+      "sha256": "68773b860b08cd29682084daa864f083e8c81065f71b1c9fbdd139e8627ae14e"
     },
     "docs/NEW-OCI-ACCOUNT.md": {
       "executable": false,
-      "sha256": "bd1e5e30399bb379f90ea176c79d836bd08ce17e1f932896c0cfa444ac8a7b0c"
+      "sha256": "4cdac8bc38a9218501ecbd92a430e786b5e66a4e3e24315283c229ae6b419962"
     },
     "docs/ONBOARDING-RESEARCH.md": {
       "executable": false,
@@ -642,7 +642,7 @@
     },
     "docs/OPERATIONS.md": {
       "executable": false,
-      "sha256": "45bee32f4bcb3207d62e580ef2bada64e0db21ce40eff66995e072948c339afd"
+      "sha256": "7f87e5866277b3d8323ee108b972ff1e11351ec41602c19aed86c5fc61518fbc"
     },
     "docs/PLAYBOOK.md": {
       "executable": false,
@@ -730,7 +730,7 @@
     },
     "docs/WELCOME-TO-OCI.md": {
       "executable": false,
-      "sha256": "8688aa0ecd2a9f8584c3533d4eefa1103248ec6c7ca795752ab0c63278f97762"
+      "sha256": "d2a6e1b2342b8bd3ed68414959c4548b0161d82cba7e50277192fffb124f455f"
     },
     "docs/WELL-ARCHITECTED-REPORT.md": {
       "executable": false,
@@ -746,7 +746,7 @@
     },
     "docs/assets/console/README.md": {
       "executable": false,
-      "sha256": "12f182e9d48c639ebcb7023d1fa13e87a459c7d8fcc95d4e6fc510d0365b3cf7"
+      "sha256": "936d22bdab0b13e1ebc782e8fc22600c012c725dd9204cc9717ba11d06c6f88b"
     },
     "docs/assets/console/UPL.txt": {
       "executable": false,
@@ -764,9 +764,17 @@
       "executable": false,
       "sha256": "3c43aa44ccd5b1a4eed747e712b47ea7ff43124942f5833e9374919e824179d1"
     },
+    "docs/assets/console/backend-health-policy.png": {
+      "executable": false,
+      "sha256": "c04ef17500dcc2f681bbaca78d7dff1ea474d63ea4ffd3a76a3762bef547e175"
+    },
     "docs/assets/console/budget-alert-rules.png": {
       "executable": false,
       "sha256": "fb9662e01e1bab9d30159a5c63f1ecb83a9835d1f1af3e84f165b13e6fc3c5ea"
+    },
+    "docs/assets/console/cli-session-validate.png": {
+      "executable": false,
+      "sha256": "a7ff00aa0ca6646019bead3ffcb78f4ca9c78ed17aa4c5c4e8245d9e0e66f9cd"
     },
     "docs/assets/console/compartments.png": {
       "executable": false,
@@ -775,6 +783,10 @@
     "docs/assets/console/container-state.png": {
       "executable": false,
       "sha256": "412349a4c3df75f16e6e875c55d1ad37081e7aa40403178a9ffa29f4a4a42e28"
+    },
+    "docs/assets/console/cost-analysis.png": {
+      "executable": false,
+      "sha256": "34c42482c34948e89303df2ecb491641f126a6262a4c604ade4a901fc52bc7dd"
     },
     "docs/assets/console/domain-groups.png": {
       "executable": false,
@@ -787,6 +799,10 @@
     "docs/assets/console/group-membership.png": {
       "executable": false,
       "sha256": "a839035ad8d0fe2e8fede9936e6e2cda1de10fa69beb8068d9b22b2107c78e9c"
+    },
+    "docs/assets/console/https-listener.png": {
+      "executable": false,
+      "sha256": "9253099d4a3685da2f3155221f9e08aac7505bda95fb83342b8c20c3b662f0b6"
     },
     "docs/assets/console/load-balancer-health.png": {
       "executable": false,
@@ -838,7 +854,7 @@
     },
     "docs/assets/welcome/README.md": {
       "executable": false,
-      "sha256": "8912423c181e6aad6cf18bb9973d0d61fa19fc71c1c5fc1640eef3cc3d87f3ff"
+      "sha256": "49aea3909c143191d2712c2536c58edd258be00aa10500ce8967aa8ef529f7fc"
     },
     "docs/assets/welcome/cloud-account-name.png": {
       "executable": false,
@@ -867,6 +883,10 @@
     "docs/assets/welcome/ready-email.png": {
       "executable": false,
       "sha256": "cb40ff6c107f39575bfda5d2da786980942d3bf638ac1f43dbab36ac8fd3c9e0"
+    },
+    "docs/assets/welcome/region-subscriptions.png": {
+      "executable": false,
+      "sha256": "bdee2fed6f1249bb5f503cfe51fd10c17c787e16761bb2403b777446a6319101"
     },
     "docs/assets/welcome/subscription-email.png": {
       "executable": false,
@@ -1490,11 +1510,11 @@
     },
     "skills/oci-ready/references/credentials.md": {
       "executable": false,
-      "sha256": "b61e5110011fce299c5aca9f9da72322fb2f3a6f56dfe89cbde59f3e097c8cca"
+      "sha256": "df0a923a429823453426a179b0ab1e6a14609fcb57fdbbba129f3eb078cfd6c5"
     },
     "skills/oci-ready/references/troubleshooting.md": {
       "executable": false,
-      "sha256": "628bdfa7f51ddc4c70fc4589c64de4c099e80e5c0d494b6c147e1c4e19bb577a"
+      "sha256": "3226f3170b9444ccbe2ff6d8eb9970032f0ac236582857ce28f704b50467acb7"
     },
     "skills/oci-ready/scripts/oci_doctor.py": {
       "executable": false,

@@ -23,8 +23,21 @@ its native CLI identity. Do not claim that an unrun doctor passed.
 
 1. Install OCI CLI from the [official installation guide](https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm).
 2. Prefer an existing working profile. For a new interactive session use
-   `oci session authenticate`, complete the browser flow yourself, then specify
-   that profile and `--auth security_token` in subsequent CLI calls.
+   `oci session authenticate`, finish sign-in in your browser, and return to
+   the terminal to complete the profile prompt. To check the session, replace
+   `rehearsal` below with the profile you selected and run:
+
+   ```sh
+   oci session validate --profile rehearsal --auth security_token
+   ```
+
+   The CLI reports when the session expires. The example below uses a synthetic
+   profile and time. Your terminal supplies the actual expiry. If validation
+   fails, check the profile and reauthenticate if the session expired. Run the
+   doctor’s scoped read separately to check compartment access. [Oracle’s CLI session guide](https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/clitoken.htm)
+
+   [![Synthetic terminal example. The rehearsal profile reports “Session is valid until 2030-01-15 10:30:00”.](../../../docs/assets/console/cli-session-validate.png)](../../../docs/assets/console/cli-session-validate.png)
+
 3. For API-key authentication use `oci setup config` and the official
    [key setup guide](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm).
    The API signing key is different from an instance SSH key. The private key

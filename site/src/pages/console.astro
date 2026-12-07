@@ -20,11 +20,26 @@ import subnetAccess from '../../../docs/assets/console/subnet-access.png';
 import routes from '../../../docs/assets/console/subnet-route-rules.png';
 import securityGroups from '../../../docs/assets/console/network-security-groups.png';
 import stateBucket from '../../../docs/assets/console/state-bucket-visibility.png';
+import cliSession from '../../../docs/assets/console/cli-session-validate.png';
+import httpsListener from '../../../docs/assets/console/https-listener.png';
+import backendProbe from '../../../docs/assets/console/backend-health-policy.png';
+import costAnalysis from '../../../docs/assets/console/cost-analysis.png';
 import license from '../../../docs/assets/console/UPL.txt?url&no-inline';
 
 const base = import.meta.env.BASE_URL;
 const doc = (path: string) => `${repository}/blob/main/${path}`;
-const accessScreens = [
+type GuideStep = {
+  id: string;
+  title: string;
+  path: string;
+  instruction: string;
+  link: string;
+  action: string;
+  oracle: string;
+  walkthrough?: { href: string; label: string };
+} & ({ image: ImageMetadata; alt: string } | { image?: never; alt?: never });
+
+const accessScreens: GuideStep[] = [
   {
     id: 'sign-in', title: 'Choose your sign-in domain', image: signIn,
     oracle: 'https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signinginIdentityDomain.htm',
@@ -32,6 +47,14 @@ const accessScreens = [
     alt: 'Oracle sign-in with an identity domain selector above the Next button.',
     instruction: 'Use the account name from your welcome email. If Oracle offers several domains, select the one that holds your user account. Complete sign-in and MFA in your own browser.',
     link: 'docs/NEW-OCI-ACCOUNT.md#authenticate-without-sharing-credentials', action: 'Continue with browser authentication',
+  },
+  {
+    id: 'cli-session', title: 'Validate a temporary CLI session', image: cliSession,
+    path: 'Your browser → Your local terminal',
+    alt: 'Synthetic terminal example showing a rehearsal profile and the session expiry reported by the OCI CLI.',
+    instruction: 'After signing in through the browser, finish the prompts in the original terminal. Run oci session validate with your chosen profile and security_token authentication. The expiry in this kit illustration is fictional. If your session expired, authenticate again before asking the agent to retry.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/clitoken.htm',
+    link: 'skills/oci-ready/references/credentials.md#local-setup', action: 'Copy the session validation command',
   },
   {
     id: 'domain-users', title: 'Find or invite a developer', image: domainUsers,
@@ -90,7 +113,15 @@ const accessScreens = [
     link: 'skills/oci-ready/references/credentials.md#local-setup', action: 'Follow the credential setup',
   },
 ];
-const foundationScreens = [
+const foundationScreens: GuideStep[] = [
+  {
+    id: 'service-limits', title: 'Check allowance before deployment',
+    path: 'Governance & Administration → Limits, Quotas and Usage',
+    instruction: 'Choose the workload region, compartment, service and scope. Compare available OCPUs and memory for the planned shape with your plan. If a value is unavailable, ask the administrator to check that resource. Physical capacity is determined when OCI provisions the workload.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/General/service-limits/view-tenancy.htm',
+    walkthrough: { href: 'https://blogs.oracle.com/cloud-infrastructure/oci-service-limit-planning', label: 'See Oracle’s limits screen' },
+    link: 'docs/NEW-OCI-ACCOUNT.md#check-service-limits-before-deployment', action: 'Compare allowance with the planned shape',
+  },
   {
     id: 'vcn-subnets', title: 'Find the subnets in your VCN', image: subnets,
     oracle: 'https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/get-subnet.htm',
@@ -132,7 +163,41 @@ const foundationScreens = [
     link: 'skills/oci-deploy/references/backend-state.md#establish-the-storage-boundary', action: 'Verify access to the state backend',
   },
 ];
-const operationsScreens = [
+const launchScreens: GuideStep[] = [
+  {
+    id: 'dns-record-review', title: 'Review DNS before moving traffic',
+    path: 'Your authoritative DNS provider → Zone records',
+    instruction: 'Check the hostname, record type, target and TTL. In OCI DNS, review the staged change and compare it with the currently published record. If DNS is hosted elsewhere, do the same comparison there. Keep the source host running until the separate cutover and rollback plans are reviewed.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/DNS/Tasks/record-edit.htm',
+    walkthrough: { href: 'https://github.com/oracle-livelabs/oci/blob/80142902a105196bb0fafbafce514ceccfde9b4e/host-ha-website-oci-services/dns/dns.md', label: 'See Oracle’s DNS workshop' },
+    link: 'docs/MIGRATION-ACCEPTANCE.md#review-the-public-dns-record', action: 'Compare the current and proposed records',
+  },
+  {
+    id: 'https-listener', title: 'Find the HTTPS listener', image: httpsListener,
+    path: 'Networking → Load balancers → Your load balancer → Listeners',
+    alt: 'Oracle workshop screenshot pointing to the Listeners control on a load balancer.',
+    instruction: 'The workshop shows where to open Listeners. In your account, select the listener and check port 443, TLS, the attached certificate and the default backend set against your plan. Verify the app through its real HTTPS hostname.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Balance/Tasks/get_listener.htm',
+    link: 'docs/DEPLOYMENT-CONFIGURATION.md#check-the-https-listener', action: 'Check the listener against the plan',
+  },
+  {
+    id: 'certificate-versions', title: 'Check when the current certificate expires',
+    path: 'Identity & Security → Certificates → Your certificate → Versions',
+    instruction: 'Open the certificate attached to the listener. Find the Current version and read Not Valid Before and Not Valid After. Compare these dates with your renewal window and identify the renewal owner. Test the hostname and certificate chain from outside OCI as a separate check.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/certificates/viewing-certificate-version-details.htm',
+    walkthrough: { href: 'https://www.oracle.com/a/ocom/docs/security/certificates-technical-brief.pdf#page=5', label: 'See the certificate version table (PDF, page 5)' },
+    link: 'docs/DEPLOYMENT-CONFIGURATION.md#check-the-current-certificate-version', action: 'Review certificate ownership',
+  },
+  {
+    id: 'backend-health-policy', title: 'Diagnose a failed backend health check', image: backendProbe,
+    path: 'Networking → Load balancers → Your load balancer → Backend sets → Health check',
+    alt: 'HTTP health-check example with port 80, status code 200 and URL path /.',
+    instruction: 'Compare the probe protocol, port, URL path and expected response with your application. The workshop uses port 80 and /. The kit uses the configured app port and health path and expects HTTP 200. If they differ, review the configuration before changing it and retry the original HTTPS request.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Balance/Tasks/get_health-checker.htm',
+    link: 'docs/DEPLOYMENT-CONFIGURATION.md#diagnose-an-unhealthy-backend', action: 'Compare the probe with your web container',
+  },
+];
+const operationsScreens: GuideStep[] = [
   {
     id: 'registry-private', title: 'Check the private registry plan', image: registry,
     oracle: 'https://docs.oracle.com/en-us/iaas/Content/Registry/Tasks/registrycreatingarepository.htm',
@@ -148,6 +213,13 @@ const operationsScreens = [
     alt: 'Active container instance showing a separate State and Image URL for each of its three containers.',
     instruction: 'Find the app container in your selected region and compartment. Check its State and Image URL. The workshop shows version tags. Use the kit’s observe command to compare the actual image digest with the approved release, then test your app over HTTPS.',
     link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Verify the deployed image',
+  },
+  {
+    id: 'container-work-requests', title: 'Investigate a failed container deployment',
+    path: 'Developer Services → Container Instances → Your instance → Work requests',
+    instruction: 'Open the work request for the operation and time you deployed. Read its status and, for a failure, inspect the associated error privately. If the instance never appeared, use the work request ID from your private deployment response to trace the operation before retrying.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/container-instances/listing-container-instances.htm',
+    link: 'docs/OPERATIONS.md#investigate-a-failed-container-deployment', action: 'Follow the failed operation',
   },
   {
     id: 'load-balancer-health', title: 'Check the backend set after deployment', image: health,
@@ -173,10 +245,19 @@ const operationsScreens = [
     instruction: 'Check the budget scope, threshold and whether the metric is actual or forecast spend. The 75% value belongs to the workshop example. Alerts notify recipients while resources can continue accruing charges.',
     link: 'docs/OPERATIONS.md#collect-current-operating-evidence', action: 'Compare alerts with reported usage',
   },
+  {
+    id: 'cost-analysis', title: 'Check reported cost by service', image: costAnalysis,
+    path: 'Billing & Cost Management → Cost Analysis',
+    alt: 'Cost Analysis controls showing a UTC date range, Cost, an Add filter control and grouping by Service.',
+    instruction: 'Choose a completed UTC date range, select Cost, filter to the project compartment and group by Service. Check the scope before interpreting the totals. Usage can arrive late, and missing billing access leaves the amount unknown.',
+    oracle: 'https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costanalysisoverview.htm',
+    link: 'docs/OPERATIONS.md#check-reported-cost-by-service', action: 'Check reported spend for this environment',
+  },
 ];
 const groupsByTask = [
   { title: 'Set up account access', screens: accessScreens },
-  { title: 'Check networking and state storage', screens: foundationScreens },
+  { title: 'Check limits, networking and state storage', screens: foundationScreens },
+  { title: 'Check DNS, HTTPS and app health', screens: launchScreens },
   { title: 'Verify a deployment and its costs', screens: operationsScreens },
 ];
 const screens = groupsByTask.flatMap(group => group.screens);
@@ -202,7 +283,7 @@ const screens = groupsByTask.flatMap(group => group.screens);
     <header class="shell top"><a class="wordmark" href={base}>OCI <strong>Founder Kit</strong></a><a href={`${base}#start`}>Back to setup →</a></header>
     <main class="shell">
       <h1>OCI Console walkthrough</h1>
-      <p class="intro">Choose the task you’re working on. Each screen shows where to look, what to check and how to continue in the kit. Use your own region and compartment when following the Oracle examples.</p>
+      <p class="intro">Choose a task to see which fields to check and what to do if they differ from your plan. Use your own region and compartment when following the examples.</p>
       <p><a href={`${base}welcome/`}>Just received your welcome email? Follow the illustrated tenancy setup guide →</a></p>
       <div class="layout">
         <nav aria-label="Console screenshots">
@@ -219,22 +300,23 @@ const screens = groupsByTask.flatMap(group => group.screens);
               <h2 id={`${screen.id}-title`}>{screen.title}</h2>
               <p class="path">{screen.path}</p>
               <p>{screen.instruction}</p>
-              <figure>
+              {screen.image && <figure>
                 <a href={screen.image.src} aria-label={`View full size: ${screen.title}`}>
                   <img src={screen.image.src} width={screen.image.width} height={screen.image.height} alt={screen.alt} loading={i === 0 ? 'eager' : 'lazy'} />
                   <span>View full size</span>
                 </a>
-              </figure>
+              </figure>}
               <div class="actions">
                 <a href={doc(screen.link)}>{screen.action} →</a>
                 <a href={screen.oracle} aria-label={`Oracle instructions: ${screen.title}`}>Oracle instructions</a>
+                {screen.walkthrough && <a href={screen.walkthrough.href}>{screen.walkthrough.label}</a>}
               </div>
             </section>
           ))}
         </div>
       </div>
     </main>
-    <footer class="shell">Screenshots © Oracle and/or its affiliates. Guidance by OCI Founder Kit.
+    <footer class="shell">Oracle screenshots © Oracle and/or its affiliates. CLI illustration and guidance by OCI Founder Kit.
       <a href={doc('docs/assets/console/README.md')}>Image sources and notices</a> · <a href={license}>LiveLabs license</a>
     </footer>
   </body>

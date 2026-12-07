@@ -54,3 +54,31 @@ Before requesting traffic-switch approval, provide:
 Rehearse rollback with nonproduction data before the live switch. Record actual
 results in the [progress record](PROGRESS.md). Keep **local adaptation**, **staged
 deployment**, **data transfer** and **traffic cutover** as separate outcomes.
+
+### Review the public DNS record
+
+Start with whoever operates the domain’s authoritative DNS. Keep using that
+provider when only app hosting moves. For a public zone already hosted in OCI,
+open **Networking → DNS management → Public zones**, select the zone, and open
+**Records**. Find the exact application hostname. Compare the **name, record
+type, TTL and target (RDATA)** with the proposed cutover. Record the current
+answers and TTL privately for rollback. If changes are already staged, review
+their scope with the DNS owner; published answers still serve traffic.
+[Oracle’s DNS records guide](https://docs.oracle.com/en-us/iaas/Content/DNS/Tasks/record-edit.htm) · [Oracle LiveLabs illustrated DNS example](https://github.com/oracle-livelabs/oci/blob/80142902a105196bb0fafbafce514ceccfde9b4e/host-ha-website-oci-services/dns/dns.md)
+
+This fictional review row uses addresses reserved for documentation.
+
+| Hostname | Type | Current published answer | Proposed answer | Current TTL |
+|---|---|---|---|---|
+| `app.example.com` | A | `192.0.2.10` | `198.51.100.20` | 300 seconds |
+
+For a read-only check, substitute your own hostname and record type in
+`dig +noall +answer app.example.com A`. It shows what the configured resolver
+currently returns. A cached answer can have a shorter remaining TTL than the
+one configured at the authoritative provider.
+
+Publishing changes requires approval of the exact traffic plan. After the
+approved switch, query the authoritative DNS and a public resolver, allow for
+cached answers during the TTL, and test the hostname over HTTPS. Also run the
+rehearsed sign-in and application workflow before accepting hosting. If a
+rollback trigger is reached, use the separate reviewed rollback operation.

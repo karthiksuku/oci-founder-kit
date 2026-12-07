@@ -360,19 +360,26 @@ test('the Console guide opens each reviewed screen at full size on mobile', asyn
 
   const sections = page.locator('#screens > section');
   const nav = page.getByRole('navigation', { name: 'Console screenshots' });
-  for (const label of ['Set up account access', 'Check networking and state storage', 'Verify a deployment and its costs']) {
+  for (const label of ['Set up account access', 'Check limits, networking and state storage', 'Check DNS, HTTPS and app health', 'Verify a deployment and its costs']) {
     const toggle = nav.getByText(label, { exact: true });
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(toggle.locator('..')).toHaveAttribute('open', '');
   }
-  await expect(sections).toHaveCount(18);
+  const guideOnlyIds = ['service-limits', 'dns-record-review', 'certificate-versions', 'container-work-requests'];
+  await expect(sections).toHaveCount(26);
+  await expect(sections.getByRole('img')).toHaveCount(22);
   for (const section of await sections.all()) {
     const heading = await section.getByRole('heading').innerText();
     await nav.getByRole('link', { name: heading, exact: true }).click();
     expect(new URL(page.url()).hash).toBe('#' + await section.getAttribute('id'));
     await expect(section.getByRole('link', { name: 'Oracle instructions: ' + heading })).toHaveAttribute('href', /^https:\/\/docs\.oracle\.com\//);
     const img = section.getByRole('img');
+    if (guideOnlyIds.includes((await section.getAttribute('id'))!)) {
+      await expect(img).toHaveCount(0);
+      await expect(section.getByRole('link', { name: /View full size:/ })).toHaveCount(0);
+      continue;
+    }
     await img.scrollIntoViewIfNeeded();
     await img.evaluate(node => (node as HTMLImageElement).decode());
     const link = section.getByRole('link', { name: /View full size:/ });
@@ -410,7 +417,7 @@ test('the welcome guide routes readers from their email and opens its original s
   for (const anchor of ['domain-users', 'domain-groups', 'group-membership']) {
     await expect(article.locator(`a[href$="/console/#${anchor}"]`)).toHaveCount(1);
   }
-  await expect(images).toHaveCount(10);
+  await expect(images).toHaveCount(11);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await image.evaluate(element => (element as HTMLImageElement).decode());

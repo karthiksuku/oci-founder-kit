@@ -97,6 +97,22 @@ Keep one hypothesis, the evidence gathered, the next safe check and the stopping
 condition. Redact source data and credentials before sharing an issue. Record
 the final result and next action in the [progress record](PROGRESS.md).
 
+### Investigate a failed container deployment
+
+Open **Developer Services → Container Instances** in the deployment region
+and workload compartment. If the instance is visible, open it and select
+**Work requests**. The tab appears beside **Storage** in the
+[workshop screenshot of the running instance](assets/console/container-state.png).
+Match the operation and its start time to your deployment. If it failed, open
+that request and inspect its errors privately. If the request is still running,
+check it again before retrying the deployment. [Oracle’s work request guide](https://docs.oracle.com/en-us/iaas/Content/General/Concepts/workrequestoverview.htm)
+
+If creation failed before the instance became visible, use the work request ID
+from your private deployment output, when available, to read the request errors
+with the same OCI profile and region. If you cannot see the request, record the
+operation, time and scope for the workload administrator. Preserve the private
+receipt and review the cause and any retained resources before preparing a
+retry. [Container Instances error lookup](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/container-instances/work-request/list-errors.html)
 
 ## Collect current operating evidence
 
@@ -157,6 +173,18 @@ expiry, refresh or identity change requires a fresh observation. The live mode
 label identifies an actual CLI read path, not proof of successful reads. Injected
 test clients are labeled separately and cannot establish cloud image acceptance.
 Reports become stale after 24 hours or a change to source, kit or environment.
+
+### Check reported cost by service
+
+Open **Billing & Cost Management → Cost Analysis** and choose **Costs by
+Service**. Select a completed UTC date range, **Daily** granularity and
+**Show → Cost**. Leave **Show Forecast** unchecked. Under **Add filter**,
+choose the workload compartment, set **Grouping dimensions** to **Service**
+and select **Apply**. Compare the result with the corresponding dates and
+resources in your private inventory. Check separately for shared resources
+and costs in other compartments. [Oracle’s Cost Analysis guide](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costanalysisoverview.htm)
+
+[![Cost Analysis with UTC dates, Daily granularity, Cost selected, Show Forecast unchecked, an Add filter menu and Service grouping.](assets/console/cost-analysis.png)](assets/console/cost-analysis.png)
 
 For optional Usage API reads add `--cost-config /private/path/cost-period.json`.
 The private JSON contains exactly `tenant_id`, `period_start_utc` and
