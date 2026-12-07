@@ -119,6 +119,9 @@ session command yourself and choose an unused profile when creating a new one:
 oci session authenticate
 ```
 
+When browser sign-in finishes, return to the terminal and complete the profile
+prompt. Check its expiry using the [illustrated CLI session validation example](../skills/oci-ready/references/credentials.md#local-setup).
+
 Afterward, explicitly select that profile, region and authentication method in
 the inspection. Replace the uppercase placeholders with your nonsecret choices:
 
@@ -268,6 +271,15 @@ Follow the returned phase and administrator instructions. The
 one at a time and passes their outputs into private configuration. Use
 `doctor --live` only when ready for its documented read-only requests; successful
 reads do not prove regional capacity or permission to create every resource.
+
+### Check service limits before deployment
+
+Open **Governance & Administration → Limits, Quotas and Usage**. Select the
+workload service and the scope that matches your plan, then compare the number
+of resources needed with **Usage** and **Available** where shown. Include any
+overlap while both hosting environments are running. Ask your administrator
+to check applicable compartment quotas if the numbers or scope are unclear.
+Keep actual capacity unknown until verified. [Oracle’s illustrated service-limit walkthrough](https://blogs.oracle.com/cloud-infrastructure/oci-service-limit-planning) · [Oracle service limits](https://docs.oracle.com/en-us/iaas/Content/General/service-limits/overview.htm)
 
 Then follow [packaging](../recipes/README.md) and the
 [deployment workflow](WORKFLOW.md). Hostname ownership, certificate issuance and

@@ -62,6 +62,12 @@ Open the **Region** menu and read the entry marked **Home region**. The top bar 
 
 [![Region menu marking US East (Ashburn) as the example home region and offering Manage regions.](./assets/welcome/home-region.png)](./assets/welcome/home-region.png)
 
+### Check your workload region
+
+In **Manage regions → Infrastructure regions**, find the region you intend to deploy into. Match its **Region identifier** to the region you will select in the kit and check for **Subscribed**. The example shows Tokyo subscribed and Sydney unsubscribed. If your intended region is marked **Not subscribed**, choose an approved subscribed region or ask your tenancy administrator to review the subscription. Service availability and capacity still need separate checks. [Oracle’s region management guide](https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingregions.htm)
+
+[![Infrastructure regions showing the region identifier and Subscribed or Not subscribed for each location.](./assets/welcome/region-subscriptions.png)](./assets/welcome/region-subscriptions.png)
+
 ## Confirm the developer group and parent compartment
 
 Ask your administrator to identify the developer group and the **non-root parent compartment** for the project. Open **Identity & Security → Compartments** to find the approved parent. If a new tenancy needs its first parent, the administrator reviews the exact name, parent and intended access before creating it. The workshop shows a child named Demo under the tenancy root. The kit uses the approved non-root parent for later workload compartments. [Oracle’s compartment guide](https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/To_create_a_compartment.htm)

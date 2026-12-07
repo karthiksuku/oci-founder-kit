@@ -73,3 +73,40 @@ python3 .oci-founder-kit/scripts/kit.py journey --project . --environment rehear
 
 Both reports are read-only and return a nonzero exit status while incomplete.
 Missing live evidence cannot become a passing result through a saved preference.
+
+## Check the HTTPS listener
+
+After a reviewed deployment, open **Networking → Load balancers**, select the
+load balancer in the workload region and compartment, then open **Listeners**.
+The workshop highlights the tab. Open it in your own Console to compare the
+listener with the saved plan. The kit expects port **443**, TLS enabled with
+the selected certificate, and the app’s backend set. If a field differs or
+you cannot read it, pause the release check and have the owner review the
+target. [Oracle’s listener details guide](https://docs.oracle.com/en-us/iaas/Content/Balance/Tasks/get_listener.htm)
+
+[![Load balancer details page with the Listeners tab highlighted beside Backend sets.](assets/console/https-listener.png)](assets/console/https-listener.png)
+
+### Check the current certificate version
+
+Under **Identity & Security → Certificates**, open the certificate selected for
+that listener. In **Versions**, find the row marked **Current** and check its
+**Not Valid Before** and **Not Valid After** timestamps. A newer version can be
+pending. If the current version has expired or is nearing the renewal window,
+contact the certificate owner before promotion. Then open the exact rehearsal
+hostname over HTTPS and verify that the browser accepts its hostname and trust
+chain. Keep certificate bundles and private keys out of the conversation.
+[Oracle’s certificate version guide](https://docs.oracle.com/en-us/iaas/Content/certificates/viewing-certificate-version-details.htm) · [Illustrated version table on page 5 of Oracle’s technical brief](https://www.oracle.com/a/ocom/docs/security/certificates-technical-brief.pdf#page=5)
+
+## Diagnose an unhealthy backend
+
+For a **502** or an unhealthy backend, open the load balancer’s **Backend
+sets**, select the app set, and inspect its health check policy. Compare
+**Protocol**, **Port**, **Status code** and **URL path** with the reviewed app
+configuration. This blueprint uses **HTTP**, the configured `app_port` and
+`health_path`, and expects **200**. The workshop uses port 80 and path
+`/` for its own app. If your values match, check the app’s readiness and
+the allowed network path from the load balancer. Recheck individual backend
+health and a real HTTPS user action after any reviewed fix.
+[Oracle’s health check guide](https://docs.oracle.com/en-us/iaas/Content/Balance/Tasks/load_balancer_health_management.htm) · [Oracle’s guide to 502 and other load balancer errors](https://docs.oracle.com/en-us/iaas/Content/Balance/Troubleshooting/common_load_balancer_errors.htm)
+
+[![HTTP health check policy form showing the workshop’s port 80, expected status 200 and URL path /.](assets/console/backend-health-policy.png)](assets/console/backend-health-policy.png)

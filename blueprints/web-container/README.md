@@ -165,6 +165,11 @@ plan. Change traffic only through a separate reviewed operation, and transfer
 one scheduler/worker owner at a time. Hosting acceptance precedes data migration.
 Record retained OCI and source resources, observed costs and approved cleanup.
 
+If the rehearsal hostname fails over HTTPS, inspect the listener on port 443 and
+its certificate. For a 502, check the backend set’s HTTP probe against your
+`app_port`, `health_path` and expected status 200. The Console walkthrough
+shows where to look. [Find the listener](https://karthiksuku.github.io/oci-founder-kit/console/#https-listener) · [Compare the health check fields](https://karthiksuku.github.io/oci-founder-kit/console/#backend-health-policy)
+
 ## Public references
 
 Implementation reuses this kit's UPL-1.0 container, networking and deployment
